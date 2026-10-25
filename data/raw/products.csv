@@ -1,0 +1,756 @@
+id,sku,name,category_id,brand,unit_price,cost_price,is_perishable,stock_quantity,reorder_point,supplier_lead_days,is_active,created_at
+1,ALI-0001,Couscous Sahel d'Or 500 g,1,Sahel d'Or,1.6,0.998,False,5,5,9,True,2022-08-19 00:00:00
+2,ALI-0002,Couscous Sahel d'Or 2 kg,1,Sahel d'Or,4.95,3.527,False,106,24,9,True,2022-08-19 00:00:00
+3,ALI-0003,Couscous Dar Zitouna 500 g,1,Dar Zitouna,1.55,1.249,False,95,22,7,True,2022-08-19 00:00:00
+4,ALI-0004,Couscous Dar Zitouna 2 kg,1,Dar Zitouna,4.75,3.833,False,4,12,5,True,2022-08-19 00:00:00
+5,ALI-0005,Pâtes alimentaires Carthage Select 1 kg,1,Carthage Select,1.45,0.941,False,24,8,7,True,2022-08-19 00:00:00
+6,ALI-0006,Pâtes alimentaires Carthage Select 2 kg,1,Carthage Select,2.85,2.241,False,2,6,4,True,2022-08-19 00:00:00
+7,ALI-0007,Pâtes alimentaires Dar Zitouna 1 kg,1,Dar Zitouna,1.05,0.753,False,82,22,7,True,2022-08-19 00:00:00
+8,ALI-0008,Pâtes alimentaires Dar Zitouna 2 kg,1,Dar Zitouna,2.0,1.535,False,416,15,4,True,2022-08-19 00:00:00
+9,ALI-0009,Semoule Carthage Select 1 kg,1,Carthage Select,1.9,1.464,False,119,7,9,True,2022-08-19 00:00:00
+10,ALI-0010,Semoule Carthage Select 2 kg,1,Carthage Select,3.65,2.797,False,23,3,5,True,2022-08-19 00:00:00
+11,ALI-0011,Semoule Medina 1 kg,1,Medina,1.35,1.002,False,56,9,5,True,2022-08-19 00:00:00
+12,ALI-0012,Semoule Medina 2 kg,1,Medina,2.75,2.039,False,38,6,4,True,2022-08-19 00:00:00
+13,ALI-0013,Harissa Carthage Select 1 kg,1,Carthage Select,2.4,1.702,False,101,7,5,True,2022-08-19 00:00:00
+14,ALI-0014,Harissa Carthage Select 2 kg,1,Carthage Select,4.4,2.704,False,34,10,6,True,2022-08-19 00:00:00
+15,ALI-0015,Harissa Dar Zitouna 1 kg,1,Dar Zitouna,1.85,1.368,False,100,14,10,True,2022-08-19 00:00:00
+16,ALI-0016,Harissa Dar Zitouna 2 kg,1,Dar Zitouna,3.5,2.246,False,48,15,8,True,2022-08-19 00:00:00
+17,ALI-0017,Huile d'olive Carthage Select 1 L,1,Carthage Select,37.8,24.119,False,12,6,7,True,2022-08-19 00:00:00
+18,ALI-0018,Huile d'olive Carthage Select 2 L,1,Carthage Select,66.9,50.681,False,100,4,7,True,2022-08-19 00:00:00
+19,ALI-0019,Huile d'olive Sahel d'Or 1 L,1,Sahel d'Or,26.55,22.315,False,47,10,7,True,2022-08-19 00:00:00
+20,ALI-0020,Huile d'olive Sahel d'Or 2 L,1,Sahel d'Or,53.1,42.198,False,40,14,8,True,2022-08-19 00:00:00
+21,ALI-0021,Huile végétale Prix Malin 50 cl,1,Prix Malin,1.8,1.171,False,140,48,9,True,2022-08-19 00:00:00
+22,ALI-0022,Huile végétale Prix Malin 1 L,1,Prix Malin,2.7,2.132,False,54,28,8,True,2022-08-19 00:00:00
+23,ALI-0023,Huile végétale Dar Zitouna 50 cl,1,Dar Zitouna,2.15,1.604,False,21,17,8,True,2022-08-19 00:00:00
+24,ALI-0024,Huile végétale Dar Zitouna 1 L,1,Dar Zitouna,3.65,2.641,False,146,19,4,True,2022-08-19 00:00:00
+25,ALI-0025,Thon en conserve Carthage Select unité,1,Carthage Select,4.15,3.093,False,5,4,8,True,2022-08-19 00:00:00
+26,ALI-0026,Thon en conserve Carthage Select lot de 3,1,Carthage Select,11.4,8.215,False,98,9,8,True,2022-08-19 00:00:00
+27,ALI-0027,Thon en conserve Dar Zitouna unité,1,Dar Zitouna,3.45,2.493,False,128,13,5,True,2022-08-19 00:00:00
+28,ALI-0028,Thon en conserve Dar Zitouna lot de 3,1,Dar Zitouna,9.05,6.18,False,90,13,8,True,2022-08-19 00:00:00
+29,ALI-0029,Concentré de tomate Medina 500 g,1,Medina,1.3,0.96,False,100,8,8,True,2022-08-19 00:00:00
+30,ALI-0030,Concentré de tomate Medina 2 kg,1,Medina,4.5,3.565,False,44,23,8,True,2022-08-19 00:00:00
+31,ALI-0031,Concentré de tomate Prix Malin 500 g,1,Prix Malin,1.0,0.609,False,40,10,7,True,2022-08-19 00:00:00
+32,ALI-0032,Concentré de tomate Prix Malin 2 kg,1,Prix Malin,3.45,2.344,False,197,28,6,True,2022-08-19 00:00:00
+33,ALI-0033,Dattes deglet nour Baraka 1 kg,1,Baraka,9.75,5.959,False,39,15,10,True,2022-08-19 00:00:00
+34,ALI-0034,Dattes deglet nour Baraka 2 kg,1,Baraka,19.45,16.001,False,149,22,10,True,2022-08-19 00:00:00
+35,ALI-0035,Dattes deglet nour Tanit 1 kg,1,Tanit,17.05,13.521,False,16,4,6,True,2022-08-19 00:00:00
+36,ALI-0036,Dattes deglet nour Tanit 2 kg,1,Tanit,32.75,21.799,False,32,3,6,True,2022-08-19 00:00:00
+37,ALI-0037,Farine Tanit 500 g,1,Tanit,0.8,0.6,False,50,4,5,True,2022-08-19 00:00:00
+38,ALI-0038,Farine Tanit 2 kg,1,Tanit,2.5,1.813,False,78,7,6,True,2022-08-19 00:00:00
+39,ALI-0039,Farine Medina 500 g,1,Medina,0.65,0.411,False,55,20,10,True,2022-08-19 00:00:00
+40,ALI-0040,Farine Medina 2 kg,1,Medina,1.85,1.379,False,10,5,4,True,2022-08-19 00:00:00
+41,ALI-0041,Sucre Carthage Select 500 g,1,Carthage Select,1.05,0.709,False,100,15,7,True,2022-08-19 00:00:00
+42,ALI-0042,Sucre Carthage Select 2 kg,1,Carthage Select,3.3,2.743,False,9,8,8,True,2022-08-19 00:00:00
+43,ALI-0043,Sucre Medina 500 g,1,Medina,0.8,0.501,False,48,21,9,True,2022-08-19 00:00:00
+44,ALI-0044,Sucre Medina 2 kg,1,Medina,2.65,2.208,False,58,13,6,True,2022-08-19 00:00:00
+45,ALI-0045,Riz Medina 1 kg,1,Medina,3.3,2.637,False,16,7,6,True,2022-08-19 00:00:00
+46,ALI-0046,Riz Medina 2 kg,1,Medina,6.3,4.369,False,85,14,7,True,2022-08-19 00:00:00
+47,ALI-0047,Riz Prix Malin 1 kg,1,Prix Malin,2.55,1.819,False,437,32,5,True,2022-08-19 00:00:00
+48,ALI-0048,Riz Prix Malin 2 kg,1,Prix Malin,5.55,3.476,False,52,7,5,True,2022-08-19 00:00:00
+49,ALI-0049,Lentilles Sahel d'Or 500 g,1,Sahel d'Or,1.9,1.577,False,22,4,5,True,2022-08-19 00:00:00
+50,ALI-0050,Lentilles Sahel d'Or 2 kg,1,Sahel d'Or,5.75,3.48,False,1,4,5,True,2022-08-19 00:00:00
+51,ALI-0051,Lentilles Medina 500 g,1,Medina,1.9,1.421,False,10,7,9,True,2022-08-19 00:00:00
+52,ALI-0052,Lentilles Medina 2 kg,1,Medina,6.1,4.994,False,16,5,6,True,2022-08-19 00:00:00
+53,ALI-0053,Pois chiches Tanit 500 g,1,Tanit,3.3,2.323,False,17,2,4,True,2022-08-19 00:00:00
+54,ALI-0054,Pois chiches Tanit 2 kg,1,Tanit,9.3,7.518,False,15,5,6,True,2022-08-19 00:00:00
+55,ALI-0055,Pois chiches Baraka 500 g,1,Baraka,1.7,1.379,False,22,5,5,True,2022-08-19 00:00:00
+56,ALI-0056,Pois chiches Baraka 2 kg,1,Baraka,5.85,4.45,False,5,10,10,True,2022-08-19 00:00:00
+57,ALI-0057,Thé vert Dar Zitouna 1 kg,1,Dar Zitouna,2.9,2.019,False,48,7,5,True,2022-08-19 00:00:00
+58,ALI-0058,Thé vert Dar Zitouna 2 kg,1,Dar Zitouna,5.65,3.979,False,50,17,5,True,2022-08-19 00:00:00
+59,ALI-0059,Thé vert Tanit 1 kg,1,Tanit,4.45,3.034,False,56,4,5,True,2022-08-19 00:00:00
+60,ALI-0060,Thé vert Tanit 2 kg,1,Tanit,8.65,7.172,False,13,11,8,True,2022-08-19 00:00:00
+61,ALI-0061,Café moulu Carthage Select 500 g,1,Carthage Select,6.3,4.619,False,43,5,4,True,2022-08-19 00:00:00
+62,ALI-0062,Café moulu Carthage Select 1 kg,1,Carthage Select,9.65,7.466,False,75,7,6,True,2022-08-19 00:00:00
+63,ALI-0063,Café moulu Dar Zitouna 500 g,1,Dar Zitouna,4.65,3.634,False,5,14,7,True,2022-08-19 00:00:00
+64,ALI-0064,Café moulu Dar Zitouna 1 kg,1,Dar Zitouna,7.15,5.722,False,44,25,10,True,2022-08-19 00:00:00
+65,ALI-0065,Biscuits Prix Malin lot de 3,1,Prix Malin,5.95,3.711,False,24,13,4,True,2022-08-19 00:00:00
+66,ALI-0066,Biscuits Prix Malin lot de 6,1,Prix Malin,10.65,7.782,False,72,14,7,True,2022-08-19 00:00:00
+67,ALI-0067,Biscuits Carthage Select lot de 3,1,Carthage Select,11.3,8.474,False,26,6,9,True,2022-08-19 00:00:00
+68,ALI-0068,Biscuits Carthage Select lot de 6,1,Carthage Select,20.85,15.939,False,2,6,4,True,2022-08-19 00:00:00
+69,ALI-0069,Confiture Sahel d'Or 500 g,1,Sahel d'Or,2.75,1.836,False,25,4,7,True,2022-08-19 00:00:00
+70,ALI-0070,Confiture Sahel d'Or 2 kg,1,Sahel d'Or,8.7,7.256,False,14,2,6,True,2022-08-19 00:00:00
+71,ALI-0071,Confiture Carthage Select 500 g,1,Carthage Select,3.85,2.842,False,3,2,6,True,2022-08-19 00:00:00
+72,ALI-0072,Confiture Carthage Select 2 kg,1,Carthage Select,11.55,9.779,False,29,5,9,True,2022-08-19 00:00:00
+73,ALI-0073,Miel Carthage Select 500 g,1,Carthage Select,16.45,12.289,False,10,2,7,True,2022-08-19 00:00:00
+74,ALI-0074,Miel Carthage Select 2 kg,1,Carthage Select,52.95,35.68,False,4,1,4,True,2022-08-19 00:00:00
+75,ALI-0075,Miel Tanit 500 g,1,Tanit,18.15,15.057,False,30,5,7,True,2022-08-19 00:00:00
+76,ALI-0076,Miel Tanit 2 kg,1,Tanit,56.55,37.944,False,1,5,4,True,2022-08-19 00:00:00
+77,ALI-0077,Chocolat Dar Zitouna lot de 3,1,Dar Zitouna,12.1,9.974,False,81,10,5,True,2022-08-19 00:00:00
+78,ALI-0078,Chocolat Dar Zitouna lot de 6,1,Dar Zitouna,22.0,14.29,False,16,4,5,True,2022-08-19 00:00:00
+79,ALI-0079,Chocolat Prix Malin lot de 3,1,Prix Malin,9.3,5.593,False,94,16,9,True,2022-08-19 00:00:00
+80,ALI-0080,Chocolat Prix Malin lot de 6,1,Prix Malin,16.45,13.363,False,21,13,8,True,2022-08-19 00:00:00
+81,ALI-0081,Pâte à tartiner Medina 1 kg,1,Medina,8.45,5.155,False,17,4,4,True,2022-08-19 00:00:00
+82,ALI-0082,Pâte à tartiner Medina 2 kg,1,Medina,16.05,12.158,False,13,3,4,True,2022-08-19 00:00:00
+83,ALI-0083,Pâte à tartiner Carthage Select 1 kg,1,Carthage Select,10.2,6.612,False,1,3,4,True,2022-08-19 00:00:00
+84,ALI-0084,Pâte à tartiner Carthage Select 2 kg,1,Carthage Select,19.4,11.904,False,13,3,8,True,2022-08-19 00:00:00
+85,ALI-0085,Makroud et pâtisserie sèche Sahel d'Or 500 g,1,Sahel d'Or,10.55,6.814,False,5,3,8,True,2022-08-19 00:00:00
+86,ALI-0086,Makroud et pâtisserie sèche Sahel d'Or 2 kg,1,Sahel d'Or,33.95,25.228,False,39,8,7,True,2022-08-19 00:00:00
+87,ALI-0087,Makroud et pâtisserie sèche Medina 500 g,1,Medina,10.65,7.929,False,136,7,5,True,2022-08-19 00:00:00
+88,ALI-0088,Makroud et pâtisserie sèche Medina 2 kg,1,Medina,34.75,25.266,False,51,6,8,True,2022-08-19 00:00:00
+89,ALI-0089,Olives Tanit 500 g,1,Tanit,5.05,3.57,False,48,3,6,True,2022-08-19 00:00:00
+90,ALI-0090,Olives Tanit 2 kg,1,Tanit,14.9,9.751,False,18,2,8,True,2022-08-19 00:00:00
+91,ALI-0091,Olives Prix Malin 500 g,1,Prix Malin,2.85,2.008,False,308,14,5,True,2022-08-19 00:00:00
+92,ALI-0092,Olives Prix Malin 2 kg,1,Prix Malin,9.25,7.173,False,54,8,5,True,2022-08-19 00:00:00
+93,ALI-0093,Épices mélange Medina 500 g,1,Medina,1.15,0.87,False,8,29,10,True,2022-08-19 00:00:00
+94,ALI-0094,Épices mélange Medina 1 kg,1,Medina,2.0,1.661,False,45,11,7,True,2022-08-19 00:00:00
+95,ALI-0095,Épices mélange Sahel d'Or 500 g,1,Sahel d'Or,1.15,0.78,False,53,8,6,True,2022-08-19 00:00:00
+96,ALI-0096,Épices mélange Sahel d'Or 1 kg,1,Sahel d'Or,2.05,1.662,False,100,9,7,True,2022-08-19 00:00:00
+97,ALI-0097,Feuilles de brik Carthage Select lot de 3,1,Carthage Select,7.75,4.678,True,34,5,8,True,2022-08-19 00:00:00
+98,ALI-0098,Feuilles de brik Carthage Select lot de 6,1,Carthage Select,16.0,12.003,True,93,4,9,True,2022-08-19 00:00:00
+99,ALI-0099,Feuilles de brik Baraka lot de 3,1,Baraka,4.8,4.075,True,363,17,6,True,2022-08-19 00:00:00
+100,ALI-0100,Feuilles de brik Baraka lot de 6,1,Baraka,8.6,5.994,True,109,19,6,True,2022-08-19 00:00:00
+101,BOI-0101,Eau minérale Royal Cola 50 cl,2,Royal Cola,0.7,0.566,False,130,64,7,True,2022-08-19 00:00:00
+102,BOI-0102,Eau minérale Royal Cola 1 L,2,Royal Cola,1.3,0.826,False,1249,53,5,True,2022-08-19 00:00:00
+103,BOI-0103,Eau minérale Cap Bon 50 cl,2,Cap Bon,0.55,0.434,False,553,46,5,True,2022-08-19 00:00:00
+104,BOI-0104,Eau minérale Cap Bon 1 L,2,Cap Bon,0.85,0.703,False,469,54,5,True,2022-08-19 00:00:00
+105,BOI-0105,Eau gazeuse Source Bleue 50 cl,2,Source Bleue,0.8,0.497,False,4,11,7,True,2022-08-19 00:00:00
+106,BOI-0106,Eau gazeuse Source Bleue 2 L,2,Source Bleue,2.7,2.072,False,165,27,7,True,2022-08-19 00:00:00
+107,BOI-0107,Eau gazeuse Royal Cola 50 cl,2,Royal Cola,1.15,0.845,False,4,17,7,True,2022-08-19 00:00:00
+108,BOI-0108,Eau gazeuse Royal Cola 2 L,2,Royal Cola,3.7,3.008,False,225,12,7,True,2022-08-19 00:00:00
+109,BOI-0109,Jus de fruits Source Bleue 50 cl,2,Source Bleue,1.85,1.294,False,345,35,6,True,2022-08-19 00:00:00
+110,BOI-0110,Jus de fruits Source Bleue 1 L,2,Source Bleue,3.3,2.138,False,374,39,6,True,2022-08-19 00:00:00
+111,BOI-0111,Jus de fruits Fresca 50 cl,2,Fresca,1.95,1.32,False,158,19,5,True,2022-08-19 00:00:00
+112,BOI-0112,Jus de fruits Fresca 1 L,2,Fresca,3.1,2.351,False,135,13,3,True,2022-08-19 00:00:00
+113,BOI-0113,Soda Fresca 1 L,2,Fresca,2.2,1.85,False,218,26,5,True,2022-08-19 00:00:00
+114,BOI-0114,Soda Fresca 2 L,2,Fresca,4.7,3.337,False,138,21,7,True,2022-08-19 00:00:00
+115,BOI-0115,Soda Royal Cola 1 L,2,Royal Cola,3.45,2.919,False,139,21,7,True,2022-08-19 00:00:00
+116,BOI-0116,Soda Royal Cola 2 L,2,Royal Cola,5.55,4.409,False,134,15,6,True,2022-08-19 00:00:00
+117,BOI-0117,Boisson énergisante Source Bleue lot de 3,2,Source Bleue,9.85,6.119,False,34,8,5,True,2022-08-19 00:00:00
+118,BOI-0118,Boisson énergisante Source Bleue lot de 6,2,Source Bleue,19.3,11.758,False,69,11,7,True,2022-08-19 00:00:00
+119,BOI-0119,Boisson énergisante Fresca lot de 3,2,Fresca,9.65,7.419,False,22,8,6,True,2022-08-19 00:00:00
+120,BOI-0120,Boisson énergisante Fresca lot de 6,2,Fresca,17.8,14.244,False,113,11,6,True,2022-08-19 00:00:00
+121,BOI-0121,Thé glacé Cap Bon 50 cl,2,Cap Bon,1.5,1.154,False,48,15,6,True,2022-08-19 00:00:00
+122,BOI-0122,Thé glacé Cap Bon 1 L,2,Cap Bon,2.65,1.747,False,1,4,5,True,2022-08-19 00:00:00
+123,BOI-0123,Thé glacé Fresca 50 cl,2,Fresca,1.65,1.113,False,74,9,5,True,2022-08-19 00:00:00
+124,BOI-0124,Thé glacé Fresca 1 L,2,Fresca,2.5,1.617,False,186,16,4,True,2022-08-19 00:00:00
+125,BOI-0125,Sirop Fresca 50 cl,2,Fresca,3.0,2.106,False,54,7,3,True,2022-08-19 00:00:00
+126,BOI-0126,Sirop Fresca 2 L,2,Fresca,9.05,7.501,False,132,18,5,True,2022-08-19 00:00:00
+127,BOI-0127,Sirop Cap Bon 50 cl,2,Cap Bon,3.2,1.974,False,194,14,5,True,2022-08-19 00:00:00
+128,BOI-0128,Sirop Cap Bon 2 L,2,Cap Bon,9.05,6.207,False,45,7,3,True,2022-08-19 00:00:00
+129,FRA-0129,Lait frais Prairie 1 L,3,Prairie,2.15,1.416,True,18,2,3,True,2022-08-19 00:00:00
+130,FRA-0130,Lait frais Prairie 2 L,3,Prairie,3.5,2.617,True,47,5,3,True,2022-08-19 00:00:00
+131,FRA-0131,Lait frais Zaghouan Frais 1 L,3,Zaghouan Frais,1.5,1.021,True,51,9,2,True,2022-08-19 00:00:00
+132,FRA-0132,Lait frais Zaghouan Frais 2 L,3,Zaghouan Frais,2.95,2.354,True,27,7,3,True,2022-08-19 00:00:00
+133,FRA-0133,Yaourt Baraka lot de 3,3,Baraka,4.85,3.135,True,55,7,1,True,2022-08-19 00:00:00
+134,FRA-0134,Yaourt Baraka lot de 6,3,Baraka,9.0,6.554,True,54,6,1,True,2022-08-19 00:00:00
+135,FRA-0135,Yaourt Prairie lot de 3,3,Prairie,7.6,4.756,True,75,2,1,True,2022-08-19 00:00:00
+136,FRA-0136,Yaourt Prairie lot de 6,3,Prairie,14.9,10.862,True,77,3,1,True,2022-08-19 00:00:00
+137,FRA-0137,Fromage Prairie 500 g,3,Prairie,3.9,2.542,True,144,4,2,True,2022-08-19 00:00:00
+138,FRA-0138,Fromage Prairie 1 kg,3,Prairie,6.75,4.239,True,24,3,2,True,2022-08-19 00:00:00
+139,FRA-0139,Fromage Zaghouan Frais 500 g,3,Zaghouan Frais,2.95,2.131,True,16,2,2,True,2022-08-19 00:00:00
+140,FRA-0140,Fromage Zaghouan Frais 1 kg,3,Zaghouan Frais,4.8,3.192,True,63,7,2,True,2022-08-19 00:00:00
+141,FRA-0141,Œufs Zaghouan Frais lot de 3,3,Zaghouan Frais,31.15,25.935,True,27,4,2,True,2022-08-19 00:00:00
+142,FRA-0142,Œufs Zaghouan Frais lot de 6,3,Zaghouan Frais,57.35,35.089,True,29,5,2,True,2022-08-19 00:00:00
+143,FRA-0143,Œufs Baraka lot de 3,3,Baraka,24.8,16.048,True,59,10,1,True,2022-08-19 00:00:00
+144,FRA-0144,Œufs Baraka lot de 6,3,Baraka,47.65,35.371,True,33,5,1,True,2022-08-19 00:00:00
+145,FRA-0145,Beurre Baraka 500 g,3,Baraka,2.2,1.745,True,18,3,1,True,2022-08-19 00:00:00
+146,FRA-0146,Beurre Baraka 2 kg,3,Baraka,6.55,4.918,True,63,6,1,True,2022-08-19 00:00:00
+147,FRA-0147,Beurre Prairie 500 g,3,Prairie,3.5,2.379,True,12,2,1,True,2022-08-19 00:00:00
+148,FRA-0148,Beurre Prairie 2 kg,3,Prairie,11.85,8.051,True,0,2,2,True,2022-08-19 00:00:00
+149,FRA-0149,Poulet Baraka 1 kg,3,Baraka,8.35,6.488,True,4,23,3,True,2022-08-19 00:00:00
+150,FRA-0150,Poulet Baraka 2 kg,3,Baraka,17.65,11.146,True,32,7,1,True,2022-08-19 00:00:00
+151,FRA-0151,Poulet Fermes du Nord 1 kg,3,Fermes du Nord,11.2,8.14,True,6,2,1,True,2022-08-19 00:00:00
+152,FRA-0152,Poulet Fermes du Nord 2 kg,3,Fermes du Nord,22.45,16.751,True,34,4,1,True,2022-08-19 00:00:00
+153,FRA-0153,Viande d'agneau Zaghouan Frais 500 g,3,Zaghouan Frais,25.05,15.346,True,3,1,1,True,2022-08-19 00:00:00
+154,FRA-0154,Viande d'agneau Zaghouan Frais 2 kg,3,Zaghouan Frais,74.3,44.917,True,23,2,1,True,2022-08-19 00:00:00
+155,FRA-0155,Viande d'agneau Fermes du Nord 500 g,3,Fermes du Nord,26.25,17.415,True,17,2,1,True,2022-08-19 00:00:00
+156,FRA-0156,Viande d'agneau Fermes du Nord 2 kg,3,Fermes du Nord,81.0,63.297,True,40,4,2,True,2022-08-19 00:00:00
+157,FRA-0157,Viande hachée Zaghouan Frais 1 kg,3,Zaghouan Frais,27.75,22.172,True,1,3,2,True,2022-08-19 00:00:00
+158,FRA-0158,Viande hachée Zaghouan Frais 2 kg,3,Zaghouan Frais,53.85,37.628,True,23,4,2,True,2022-08-19 00:00:00
+159,FRA-0159,Viande hachée Prairie 1 kg,3,Prairie,36.1,23.27,True,21,2,3,True,2022-08-19 00:00:00
+160,FRA-0160,Viande hachée Prairie 2 kg,3,Prairie,68.55,49.181,True,12,1,3,True,2022-08-19 00:00:00
+161,FRA-0161,Poisson (dorade) Zaghouan Frais 1 kg,3,Zaghouan Frais,21.55,17.148,True,29,5,2,True,2022-08-19 00:00:00
+162,FRA-0162,Poisson (dorade) Zaghouan Frais 2 kg,3,Zaghouan Frais,44.25,35.379,True,14,1,1,True,2022-08-19 00:00:00
+163,FRA-0163,Poisson (dorade) Fermes du Nord 1 kg,3,Fermes du Nord,25.85,15.66,True,49,3,3,True,2022-08-19 00:00:00
+164,FRA-0164,Poisson (dorade) Fermes du Nord 2 kg,3,Fermes du Nord,45.45,31.754,True,14,3,2,True,2022-08-19 00:00:00
+165,FRA-0165,Pommes de terre Zaghouan Frais 1 kg,3,Zaghouan Frais,2.15,1.541,True,105,6,2,True,2022-08-19 00:00:00
+166,FRA-0166,Pommes de terre Zaghouan Frais 2 kg,3,Zaghouan Frais,4.2,2.691,True,48,8,2,True,2022-08-19 00:00:00
+167,FRA-0167,Pommes de terre Fermes du Nord 1 kg,3,Fermes du Nord,2.25,1.487,True,101,4,2,True,2022-08-19 00:00:00
+168,FRA-0168,Pommes de terre Fermes du Nord 2 kg,3,Fermes du Nord,4.05,2.635,True,20,4,3,True,2022-08-19 00:00:00
+169,FRA-0169,Tomates Prairie 500 g,3,Prairie,1.85,1.554,True,35,3,3,True,2022-08-19 00:00:00
+170,FRA-0170,Tomates Prairie 1 kg,3,Prairie,3.25,2.19,True,0,4,2,True,2022-08-19 00:00:00
+171,FRA-0171,Tomates Fermes du Nord 500 g,3,Fermes du Nord,1.45,1.227,True,198,4,2,True,2022-08-19 00:00:00
+172,FRA-0172,Tomates Fermes du Nord 1 kg,3,Fermes du Nord,2.45,1.656,True,57,7,3,True,2022-08-19 00:00:00
+173,FRA-0173,Oranges Zaghouan Frais 1 kg,3,Zaghouan Frais,2.35,1.559,True,45,2,1,True,2022-08-19 00:00:00
+174,FRA-0174,Oranges Zaghouan Frais 2 kg,3,Zaghouan Frais,4.4,2.966,True,1,2,3,True,2022-08-19 00:00:00
+175,FRA-0175,Oranges Prairie 1 kg,3,Prairie,3.25,2.578,True,69,3,2,True,2022-08-19 00:00:00
+176,FRA-0176,Oranges Prairie 2 kg,3,Prairie,6.1,3.813,True,18,2,3,True,2022-08-19 00:00:00
+177,FRA-0177,Pommes Fermes du Nord 500 g,3,Fermes du Nord,2.65,2.061,True,32,3,2,True,2022-08-19 00:00:00
+178,FRA-0178,Pommes Fermes du Nord 1 kg,3,Fermes du Nord,4.6,3.046,True,20,1,3,True,2022-08-19 00:00:00
+179,FRA-0179,Pommes Zaghouan Frais 500 g,3,Zaghouan Frais,2.6,2.137,True,16,2,1,True,2022-08-19 00:00:00
+180,FRA-0180,Pommes Zaghouan Frais 1 kg,3,Zaghouan Frais,4.45,3.267,True,1,3,2,True,2022-08-19 00:00:00
+181,FRA-0181,Bananes Fermes du Nord 500 g,3,Fermes du Nord,3.85,2.467,True,48,5,3,True,2022-08-19 00:00:00
+182,FRA-0182,Bananes Fermes du Nord 2 kg,3,Fermes du Nord,11.85,7.462,True,24,3,1,True,2022-08-19 00:00:00
+183,FRA-0183,Bananes Baraka 500 g,3,Baraka,2.95,2.113,True,18,6,2,True,2022-08-19 00:00:00
+184,FRA-0184,Bananes Baraka 2 kg,3,Baraka,8.1,6.517,True,13,2,2,True,2022-08-19 00:00:00
+185,FRA-0185,Persil et menthe Baraka,3,Baraka,0.75,0.459,True,193,10,3,True,2022-08-19 00:00:00
+186,FRA-0186,Persil et menthe Fermes du Nord,3,Fermes du Nord,1.1,0.866,True,2,5,3,True,2022-08-19 00:00:00
+187,HYG-0187,Savon Familia unité,4,Familia,1.2,0.804,False,45,9,5,True,2022-08-19 00:00:00
+188,HYG-0188,Savon Familia lot de 3,4,Familia,3.6,2.297,False,147,24,7,True,2022-08-19 00:00:00
+189,HYG-0189,Savon Hammamet unité,4,Hammamet,1.55,1.211,False,161,18,7,True,2022-08-19 00:00:00
+190,HYG-0190,Savon Hammamet lot de 3,4,Hammamet,4.25,3.052,False,121,17,8,True,2022-08-19 00:00:00
+191,HYG-0191,Shampooing Hammamet 50 cl,4,Hammamet,3.7,3.046,False,41,6,5,True,2022-08-19 00:00:00
+192,HYG-0192,Shampooing Hammamet 2 L,4,Hammamet,12.1,10.126,False,79,29,9,True,2022-08-19 00:00:00
+193,HYG-0193,Shampooing Jasmin 50 cl,4,Jasmin,5.35,4.173,False,51,8,9,True,2022-08-19 00:00:00
+194,HYG-0194,Shampooing Jasmin 2 L,4,Jasmin,16.3,12.417,False,34,6,9,True,2022-08-19 00:00:00
+195,HYG-0195,Gel douche Essentiel 50 cl,4,Essentiel,2.6,1.991,False,39,21,9,True,2022-08-19 00:00:00
+196,HYG-0196,Gel douche Essentiel 2 L,4,Essentiel,8.4,6.674,False,70,10,9,True,2022-08-19 00:00:00
+197,HYG-0197,Gel douche Hammamet 50 cl,4,Hammamet,3.3,2.207,False,22,10,6,True,2022-08-19 00:00:00
+198,HYG-0198,Gel douche Hammamet 2 L,4,Hammamet,10.05,8.317,False,105,23,10,True,2022-08-19 00:00:00
+199,HYG-0199,Dentifrice Pure Soin,4,Pure Soin,3.85,2.556,False,123,8,5,True,2022-08-19 00:00:00
+200,HYG-0200,Dentifrice Hammamet,4,Hammamet,4.25,3.278,False,26,12,6,True,2022-08-19 00:00:00
+201,HYG-0201,Papier toilette Familia lot de 3,4,Familia,20.8,16.921,False,110,19,10,True,2022-08-19 00:00:00
+202,HYG-0202,Papier toilette Familia lot de 6,4,Familia,37.6,25.701,False,148,21,8,True,2022-08-19 00:00:00
+203,HYG-0203,Papier toilette Pure Soin lot de 3,4,Pure Soin,25.75,20.879,False,111,16,5,True,2022-08-19 00:00:00
+204,HYG-0204,Papier toilette Pure Soin lot de 6,4,Pure Soin,47.0,33.847,False,0,14,9,True,2022-08-19 00:00:00
+205,HYG-0205,Lessive Jasmin 1 kg,4,Jasmin,17.85,12.54,False,31,14,8,True,2022-08-19 00:00:00
+206,HYG-0206,Lessive Jasmin 2 kg,4,Jasmin,32.5,19.561,False,25,5,9,True,2022-08-19 00:00:00
+207,HYG-0207,Lessive Familia 1 kg,4,Familia,11.0,6.98,False,292,22,8,True,2022-08-19 00:00:00
+208,HYG-0208,Lessive Familia 2 kg,4,Familia,18.55,12.023,False,457,23,5,True,2022-08-19 00:00:00
+209,HYG-0209,Liquide vaisselle Hammamet 50 cl,4,Hammamet,2.1,1.332,False,4,15,6,True,2022-08-19 00:00:00
+210,HYG-0210,Liquide vaisselle Hammamet 1 L,4,Hammamet,3.45,2.166,False,24,8,6,True,2022-08-19 00:00:00
+211,HYG-0211,Liquide vaisselle Familia 50 cl,4,Familia,1.65,1.218,False,31,18,6,True,2022-08-19 00:00:00
+212,HYG-0212,Liquide vaisselle Familia 1 L,4,Familia,2.75,2.337,False,88,25,9,True,2022-08-19 00:00:00
+213,HYG-0213,Eau de javel Familia 1 L,4,Familia,1.65,1.165,False,95,17,7,True,2022-08-19 00:00:00
+214,HYG-0214,Eau de javel Familia 2 L,4,Familia,2.95,2.384,False,48,14,9,True,2022-08-19 00:00:00
+215,HYG-0215,Eau de javel Hammamet 1 L,4,Hammamet,2.05,1.614,False,34,8,6,True,2022-08-19 00:00:00
+216,HYG-0216,Eau de javel Hammamet 2 L,4,Hammamet,3.6,2.951,False,87,17,7,True,2022-08-19 00:00:00
+217,HYG-0217,Déodorant Pure Soin,4,Pure Soin,7.15,4.291,False,57,7,5,True,2022-08-19 00:00:00
+218,HYG-0218,Déodorant Familia,4,Familia,5.55,4.235,False,139,42,7,True,2022-08-19 00:00:00
+219,HYG-0219,Mouchoirs Familia unité,4,Familia,1.95,1.215,False,53,14,8,True,2022-08-19 00:00:00
+220,HYG-0220,Mouchoirs Familia lot de 6,4,Familia,10.45,8.235,False,77,16,8,True,2022-08-19 00:00:00
+221,HYG-0221,Mouchoirs Jasmin unité,4,Jasmin,3.1,2.03,False,41,5,9,True,2022-08-19 00:00:00
+222,HYG-0222,Mouchoirs Jasmin lot de 6,4,Jasmin,18.05,11.218,False,21,5,5,True,2022-08-19 00:00:00
+223,HYG-0223,Désinfectant Pure Soin 50 cl,4,Pure Soin,2.35,1.674,False,27,5,5,True,2022-08-19 00:00:00
+224,HYG-0224,Désinfectant Pure Soin 2 L,4,Pure Soin,7.65,6.259,False,1,3,8,True,2022-08-19 00:00:00
+225,HYG-0225,Désinfectant Jasmin 50 cl,4,Jasmin,3.2,2.508,False,3,2,6,True,2022-08-19 00:00:00
+226,HYG-0226,Désinfectant Jasmin 2 L,4,Jasmin,10.7,8.321,False,1,4,8,True,2022-08-19 00:00:00
+227,BEA-0227,Parfum femme Flora entrée de gamme,5,Flora,42.55,29.983,False,54,7,7,True,2022-08-19 00:00:00
+228,BEA-0228,Parfum femme Flora milieu de gamme,5,Flora,95.55,63.796,False,34,14,13,True,2022-08-19 00:00:00
+229,BEA-0229,Parfum femme Flora haut de gamme,5,Flora,215.0,165.37,False,20,11,9,True,2022-08-19 00:00:00
+230,BEA-0230,Parfum femme Belle & Co entrée de gamme,5,Belle & Co,33.75,25.703,False,6,13,7,True,2022-08-19 00:00:00
+231,BEA-0231,Parfum femme Belle & Co milieu de gamme,5,Belle & Co,80.8,58.097,False,65,13,10,True,2022-08-19 00:00:00
+232,BEA-0232,Parfum femme Belle & Co haut de gamme,5,Belle & Co,180.0,116.797,False,87,5,7,True,2022-08-19 00:00:00
+233,BEA-0233,Parfum homme Belle & Co entrée de gamme,5,Belle & Co,33.55,21.607,False,11,3,8,True,2022-08-19 00:00:00
+234,BEA-0234,Parfum homme Belle & Co milieu de gamme,5,Belle & Co,74.0,51.074,False,7,2,11,True,2022-08-19 00:00:00
+235,BEA-0235,Parfum homme Belle & Co haut de gamme,5,Belle & Co,175.0,113.986,False,18,4,9,True,2022-08-19 00:00:00
+236,BEA-0236,Parfum homme Jasmin Royal entrée de gamme,5,Jasmin Royal,51.9,32.534,False,3,2,10,True,2022-08-19 00:00:00
+237,BEA-0237,Parfum homme Jasmin Royal milieu de gamme,5,Jasmin Royal,135.0,106.457,False,1,2,11,True,2022-08-19 00:00:00
+238,BEA-0238,Parfum homme Jasmin Royal haut de gamme,5,Jasmin Royal,290.0,177.203,False,32,3,7,True,2022-08-19 00:00:00
+239,BEA-0239,Rouge à lèvres Jasmin Royal noir,5,Jasmin Royal,36.15,26.196,False,50,6,8,True,2022-08-19 00:00:00
+240,BEA-0240,Rouge à lèvres Jasmin Royal beige,5,Jasmin Royal,37.35,23.606,False,35,8,8,True,2022-08-19 00:00:00
+241,BEA-0241,Rouge à lèvres Dar El Bey noir,5,Dar El Bey,39.8,29.744,False,3,9,8,True,2022-08-19 00:00:00
+242,BEA-0242,Rouge à lèvres Dar El Bey beige,5,Dar El Bey,40.2,30.483,False,39,9,13,True,2022-08-19 00:00:00
+243,BEA-0243,Fond de teint Flora bleu,5,Flora,40.7,31.123,False,4,3,11,True,2022-08-19 00:00:00
+244,BEA-0244,Fond de teint Flora beige,5,Flora,44.2,30.703,False,39,10,9,True,2022-08-19 00:00:00
+245,BEA-0245,Fond de teint Tanit bleu,5,Tanit,42.15,27.551,False,69,5,8,True,2022-08-19 00:00:00
+246,BEA-0246,Fond de teint Tanit beige,5,Tanit,42.65,34.406,False,31,8,8,True,2022-08-19 00:00:00
+247,BEA-0247,Crème visage Dar El Bey,5,Dar El Bey,45.8,31.974,False,39,13,14,True,2022-08-19 00:00:00
+248,BEA-0248,Crème visage Tanit,5,Tanit,31.25,24.066,False,41,15,11,True,2022-08-19 00:00:00
+249,BEA-0249,Vernis à ongles Flora noir,5,Flora,9.3,5.593,False,4,10,14,True,2022-08-19 00:00:00
+250,BEA-0250,Vernis à ongles Flora beige,5,Flora,9.95,7.376,False,16,6,9,True,2022-08-19 00:00:00
+251,BEA-0251,Vernis à ongles Jasmin Royal noir,5,Jasmin Royal,11.95,8.654,False,13,5,8,True,2022-08-19 00:00:00
+252,BEA-0252,Vernis à ongles Jasmin Royal beige,5,Jasmin Royal,12.05,7.795,False,5,5,14,True,2022-08-19 00:00:00
+253,BEA-0253,Huile de figue de barbarie Flora,5,Flora,46.1,33.212,False,10,3,7,True,2022-08-19 00:00:00
+254,BEA-0254,Huile de figue de barbarie Tanit,5,Tanit,43.25,30.545,False,2,1,8,True,2022-08-19 00:00:00
+255,BEA-0255,Rasoir Dar El Bey unité,5,Dar El Bey,19.35,15.84,False,18,1,9,True,2022-08-19 00:00:00
+256,BEA-0256,Rasoir Dar El Bey lot de 6,5,Dar El Bey,92.6,71.536,False,9,2,12,True,2022-08-19 00:00:00
+257,BEA-0257,Rasoir Belle & Co unité,5,Belle & Co,10.5,6.405,False,33,9,12,True,2022-08-19 00:00:00
+258,BEA-0258,Rasoir Belle & Co lot de 6,5,Belle & Co,54.65,34.698,False,36,7,10,True,2022-08-19 00:00:00
+259,BEA-0259,Après-rasage Flora,5,Flora,22.25,17.85,False,26,9,8,True,2022-08-19 00:00:00
+260,BEA-0260,Après-rasage Tanit,5,Tanit,24.5,18.585,False,38,2,7,True,2022-08-19 00:00:00
+261,BEA-0261,Crème solaire Belle & Co,5,Belle & Co,21.5,18.053,False,77,15,11,True,2022-08-19 00:00:00
+262,BEA-0262,Crème solaire Flora,5,Flora,29.05,23.988,False,11,5,9,True,2022-08-19 00:00:00
+263,BEA-0263,Sèche-cheveux Dar El Bey entrée de gamme,5,Dar El Bey,40.65,32.873,False,7,4,12,True,2022-08-19 00:00:00
+264,BEA-0264,Sèche-cheveux Dar El Bey milieu de gamme,5,Dar El Bey,86.3,60.35,False,26,3,11,True,2022-08-19 00:00:00
+265,BEA-0265,Sèche-cheveux Dar El Bey haut de gamme,5,Dar El Bey,180.0,121.979,False,27,4,11,True,2022-08-19 00:00:00
+266,BEA-0266,Sèche-cheveux Jasmin Royal entrée de gamme,5,Jasmin Royal,41.65,34.021,False,23,5,9,True,2022-08-19 00:00:00
+267,BEA-0267,Sèche-cheveux Jasmin Royal milieu de gamme,5,Jasmin Royal,90.7,73.516,False,5,1,12,True,2022-08-19 00:00:00
+268,BEA-0268,Sèche-cheveux Jasmin Royal haut de gamme,5,Jasmin Royal,195.0,143.495,False,3,3,8,True,2022-08-19 00:00:00
+269,BEA-0269,Henné Flora,5,Flora,4.95,3.448,False,11,2,10,True,2022-08-19 00:00:00
+270,BEA-0270,Henné Jasmin Royal,5,Jasmin Royal,7.1,4.397,False,18,4,12,True,2022-08-19 00:00:00
+271,VET-0271,T-shirt homme Carthage Wear noir,6,Carthage Wear,35.05,29.58,False,19,6,11,True,2022-08-19 00:00:00
+272,VET-0272,T-shirt homme Carthage Wear beige,6,Carthage Wear,39.45,33.308,False,4,8,16,True,2022-08-19 00:00:00
+273,VET-0273,T-shirt homme Basic noir,6,Basic,21.95,14.241,False,39,17,10,True,2022-08-19 00:00:00
+274,VET-0274,T-shirt homme Basic beige,6,Basic,23.45,17.74,False,14,21,16,True,2022-08-19 00:00:00
+275,VET-0275,Jean Carthage Wear bleu,6,Carthage Wear,110.0,72.213,False,36,6,14,True,2022-08-19 00:00:00
+276,VET-0276,Jean Carthage Wear beige,6,Carthage Wear,115.0,91.16,False,1,2,15,True,2022-08-19 00:00:00
+277,VET-0277,Jean Urban Tunis bleu,6,Urban Tunis,85.6,65.759,False,6,7,12,True,2022-08-19 00:00:00
+278,VET-0278,Jean Urban Tunis beige,6,Urban Tunis,89.0,57.157,False,31,10,19,True,2022-08-19 00:00:00
+279,VET-0279,Chemise Carthage Wear noir,6,Carthage Wear,79.6,67.557,False,2,3,16,True,2022-08-19 00:00:00
+280,VET-0280,Chemise Carthage Wear bleu,6,Carthage Wear,78.85,48.627,False,10,2,12,True,2022-08-19 00:00:00
+281,VET-0281,Chemise Urban Tunis noir,6,Urban Tunis,60.7,51.313,False,57,11,12,True,2022-08-19 00:00:00
+282,VET-0282,Chemise Urban Tunis bleu,6,Urban Tunis,58.6,36.044,False,41,8,18,True,2022-08-19 00:00:00
+283,VET-0283,Robe Sidi Style bleu,6,Sidi Style,95.35,65.498,False,37,21,20,True,2022-08-19 00:00:00
+284,VET-0284,Robe Sidi Style beige,6,Sidi Style,94.15,65.22,False,25,9,17,True,2022-08-19 00:00:00
+285,VET-0285,Robe Medina Mode bleu,6,Medina Mode,72.2,51.618,False,57,14,19,True,2022-08-19 00:00:00
+286,VET-0286,Robe Medina Mode beige,6,Medina Mode,77.85,50.575,False,52,11,11,True,2022-08-19 00:00:00
+287,VET-0287,Jebba traditionnelle Basic bleu,6,Basic,125.0,81.177,False,21,5,21,True,2022-08-19 00:00:00
+288,VET-0288,Jebba traditionnelle Basic beige,6,Basic,130.0,102.718,False,6,6,20,True,2022-08-19 00:00:00
+289,VET-0289,Jebba traditionnelle Urban Tunis bleu,6,Urban Tunis,150.0,95.528,False,3,5,12,True,2022-08-19 00:00:00
+290,VET-0290,Jebba traditionnelle Urban Tunis beige,6,Urban Tunis,165.0,121.697,False,12,2,11,True,2022-08-19 00:00:00
+291,VET-0291,Chechia Basic,6,Basic,26.75,21.501,False,19,2,15,True,2022-08-19 00:00:00
+292,VET-0292,Chechia Medina Mode,6,Medina Mode,29.5,19.001,False,18,3,19,True,2022-08-19 00:00:00
+293,VET-0293,Chaussures de ville Urban Tunis entrée de gamme,6,Urban Tunis,58.5,39.09,False,29,5,19,True,2022-08-19 00:00:00
+294,VET-0294,Chaussures de ville Urban Tunis milieu de gamme,6,Urban Tunis,125.0,86.54,False,14,2,16,True,2022-08-19 00:00:00
+295,VET-0295,Chaussures de ville Urban Tunis haut de gamme,6,Urban Tunis,280.0,213.01,False,3,3,19,True,2022-08-19 00:00:00
+296,VET-0296,Chaussures de ville Medina Mode entrée de gamme,6,Medina Mode,38.7,31.829,False,24,7,16,True,2022-08-19 00:00:00
+297,VET-0297,Chaussures de ville Medina Mode milieu de gamme,6,Medina Mode,100.0,60.395,False,3,4,19,True,2022-08-19 00:00:00
+298,VET-0298,Chaussures de ville Medina Mode haut de gamme,6,Medina Mode,215.0,159.539,False,40,13,17,True,2022-08-19 00:00:00
+299,VET-0299,Baskets Carthage Wear entrée de gamme,6,Carthage Wear,93.9,76.243,False,6,5,18,True,2022-08-19 00:00:00
+300,VET-0300,Baskets Carthage Wear milieu de gamme,6,Carthage Wear,210.0,147.087,False,13,9,20,True,2022-08-19 00:00:00
+301,VET-0301,Baskets Carthage Wear haut de gamme,6,Carthage Wear,440.0,301.91,False,6,2,17,True,2022-08-19 00:00:00
+302,VET-0302,Baskets Sidi Style entrée de gamme,6,Sidi Style,63.4,38.958,False,19,7,13,True,2022-08-19 00:00:00
+303,VET-0303,Baskets Sidi Style milieu de gamme,6,Sidi Style,140.0,107.847,False,12,10,18,True,2022-08-19 00:00:00
+304,VET-0304,Baskets Sidi Style haut de gamme,6,Sidi Style,330.0,273.346,False,17,7,12,True,2022-08-19 00:00:00
+305,VET-0305,Sandales Carthage Wear bleu,6,Carthage Wear,70.85,47.197,False,31,12,21,True,2022-08-19 00:00:00
+306,VET-0306,Sandales Carthage Wear beige,6,Carthage Wear,75.05,59.512,False,9,6,15,True,2022-08-19 00:00:00
+307,VET-0307,Sandales Basic bleu,6,Basic,41.85,25.155,False,89,31,14,True,2022-08-19 00:00:00
+308,VET-0308,Sandales Basic beige,6,Basic,47.05,34.334,False,26,24,21,True,2022-08-19 00:00:00
+309,VET-0309,Veste d'hiver Medina Mode entrée de gamme,6,Medina Mode,62.3,40.321,False,11,5,18,True,2022-08-19 00:00:00
+310,VET-0310,Veste d'hiver Medina Mode milieu de gamme,6,Medina Mode,145.0,118.241,False,2,6,18,True,2022-08-19 00:00:00
+311,VET-0311,Veste d'hiver Medina Mode haut de gamme,6,Medina Mode,340.0,238.285,False,89,6,18,True,2022-08-19 00:00:00
+312,VET-0312,Veste d'hiver Basic entrée de gamme,6,Basic,65.55,51.696,False,28,8,14,True,2022-08-19 00:00:00
+313,VET-0313,Veste d'hiver Basic milieu de gamme,6,Basic,150.0,107.394,False,3,6,15,True,2022-08-19 00:00:00
+314,VET-0314,Veste d'hiver Basic haut de gamme,6,Basic,330.0,264.224,False,11,5,17,True,2022-08-19 00:00:00
+315,VET-0315,Pull Basic noir,6,Basic,67.4,54.706,False,35,12,14,True,2022-08-19 00:00:00
+316,VET-0316,Pull Basic beige,6,Basic,62.65,47.602,False,16,4,11,True,2022-08-19 00:00:00
+317,VET-0317,Pull Carthage Wear noir,6,Carthage Wear,105.0,85.27,False,39,4,12,True,2022-08-19 00:00:00
+318,VET-0318,Pull Carthage Wear beige,6,Carthage Wear,110.0,74.41,False,2,3,16,True,2022-08-19 00:00:00
+319,VET-0319,Maillot de bain Carthage Wear noir,6,Carthage Wear,70.2,57.506,False,34,8,18,True,2022-08-19 00:00:00
+320,VET-0320,Maillot de bain Carthage Wear bleu,6,Carthage Wear,68.85,54.208,False,1,1,15,True,2022-08-19 00:00:00
+321,VET-0321,Maillot de bain Basic noir,6,Basic,40.1,29.125,False,55,11,11,True,2022-08-19 00:00:00
+322,VET-0322,Maillot de bain Basic bleu,6,Basic,38.9,32.22,False,8,23,19,True,2022-08-19 00:00:00
+323,VET-0323,Pyjama Basic noir,6,Basic,31.3,24.428,False,120,10,19,True,2022-08-19 00:00:00
+324,VET-0324,Pyjama Basic bleu,6,Basic,32.15,24.42,False,15,7,10,True,2022-08-19 00:00:00
+325,VET-0325,Pyjama Sidi Style noir,6,Sidi Style,42.4,34.721,False,3,4,21,True,2022-08-19 00:00:00
+326,VET-0326,Pyjama Sidi Style bleu,6,Sidi Style,41.85,35.363,False,32,3,19,True,2022-08-19 00:00:00
+327,VET-0327,Écharpe et gants Carthage Wear,6,Carthage Wear,35.1,26.838,False,3,1,21,True,2022-08-19 00:00:00
+328,VET-0328,Écharpe et gants Medina Mode,6,Medina Mode,19.2,14.225,False,3,5,10,True,2022-08-19 00:00:00
+329,VET-0329,Tenue d'enfant Carthage Wear noir,6,Carthage Wear,60.4,50.512,False,4,3,14,True,2022-08-19 00:00:00
+330,VET-0330,Tenue d'enfant Carthage Wear bleu,6,Carthage Wear,57.5,45.225,False,5,4,18,True,2022-08-19 00:00:00
+331,VET-0331,Tenue d'enfant Sidi Style noir,6,Sidi Style,45.75,36.363,False,51,22,19,True,2022-08-19 00:00:00
+332,VET-0332,Tenue d'enfant Sidi Style bleu,6,Sidi Style,43.0,33.433,False,32,6,12,True,2022-08-19 00:00:00
+333,VET-0333,Costume Urban Tunis entrée de gamme,6,Urban Tunis,140.0,106.415,False,38,5,15,True,2022-08-19 00:00:00
+334,VET-0334,Costume Urban Tunis milieu de gamme,6,Urban Tunis,315.0,216.528,False,2,1,11,True,2022-08-19 00:00:00
+335,VET-0335,Costume Urban Tunis haut de gamme,6,Urban Tunis,710.0,589.637,False,1,1,11,True,2022-08-19 00:00:00
+336,VET-0336,Costume Sidi Style entrée de gamme,6,Sidi Style,135.0,84.038,False,6,2,14,True,2022-08-19 00:00:00
+337,VET-0337,Costume Sidi Style milieu de gamme,6,Sidi Style,335.0,212.1,False,6,1,10,True,2022-08-19 00:00:00
+338,VET-0338,Costume Sidi Style haut de gamme,6,Sidi Style,705.0,534.198,False,1,2,13,True,2022-08-19 00:00:00
+339,VET-0339,Sac à main Urban Tunis entrée de gamme,6,Urban Tunis,39.65,27.22,False,29,5,10,True,2022-08-19 00:00:00
+340,VET-0340,Sac à main Urban Tunis milieu de gamme,6,Urban Tunis,90.4,57.71,False,67,10,12,True,2022-08-19 00:00:00
+341,VET-0341,Sac à main Urban Tunis haut de gamme,6,Urban Tunis,190.0,146.587,False,9,6,20,True,2022-08-19 00:00:00
+342,VET-0342,Sac à main Carthage Wear entrée de gamme,6,Carthage Wear,53.6,35.063,False,6,2,10,True,2022-08-19 00:00:00
+343,VET-0343,Sac à main Carthage Wear milieu de gamme,6,Carthage Wear,120.0,89.065,False,30,6,14,True,2022-08-19 00:00:00
+344,VET-0344,Sac à main Carthage Wear haut de gamme,6,Carthage Wear,295.0,222.987,False,7,3,16,True,2022-08-19 00:00:00
+345,ELE-0345,Smartphone HP entrée de gamme,7,HP,475.0,333.573,False,12,3,15,True,2022-08-19 00:00:00
+346,ELE-0346,Smartphone HP milieu de gamme,7,HP,1060.0,832.87,False,1,3,14,True,2022-08-19 00:00:00
+347,ELE-0347,Smartphone HP haut de gamme,7,HP,2590.0,1955.268,False,5,6,26,True,2022-08-19 00:00:00
+348,ELE-0348,Smartphone Philips entrée de gamme,7,Philips,500.0,375.25,False,11,5,16,True,2022-08-19 00:00:00
+349,ELE-0349,Smartphone Philips milieu de gamme,7,Philips,1000.0,830.421,False,24,3,15,True,2022-08-19 00:00:00
+350,ELE-0350,Smartphone Philips haut de gamme,7,Philips,2530.0,1802.99,False,23,6,21,True,2022-08-19 00:00:00
+351,ELE-0351,Smartphone Lenovo entrée de gamme,7,Lenovo,495.0,350.453,False,8,4,17,True,2022-08-19 00:00:00
+352,ELE-0352,Smartphone Lenovo milieu de gamme,7,Lenovo,1085.0,805.608,False,1,1,15,True,2022-08-19 00:00:00
+353,ELE-0353,Smartphone Lenovo haut de gamme,7,Lenovo,2415.0,1645.966,False,3,8,29,True,2022-08-19 00:00:00
+354,ELE-0354,Tablette Philips entrée de gamme,7,Philips,315.0,248.542,False,3,2,29,True,2022-08-19 00:00:00
+355,ELE-0355,Tablette Philips milieu de gamme,7,Philips,645.0,433.261,False,2,1,25,True,2022-08-19 00:00:00
+356,ELE-0356,Tablette Philips haut de gamme,7,Philips,1580.0,1339.16,False,3,2,18,True,2022-08-19 00:00:00
+357,ELE-0357,Tablette Samsung entrée de gamme,7,Samsung,290.0,241.638,False,8,3,20,True,2022-08-19 00:00:00
+358,ELE-0358,Tablette Samsung milieu de gamme,7,Samsung,720.0,511.166,False,0,2,22,True,2022-08-19 00:00:00
+359,ELE-0359,Tablette Samsung haut de gamme,7,Samsung,1525.0,1219.408,False,1,1,14,True,2022-08-19 00:00:00
+360,ELE-0360,Tablette Huawei entrée de gamme,7,Huawei,320.0,232.44,False,0,1,19,True,2022-08-19 00:00:00
+361,ELE-0361,Tablette Huawei milieu de gamme,7,Huawei,745.0,509.124,False,6,3,22,True,2022-08-19 00:00:00
+362,ELE-0362,Tablette Huawei haut de gamme,7,Huawei,1450.0,1031.777,False,7,1,16,True,2022-08-19 00:00:00
+363,ELE-0363,Ordinateur portable Samsung entrée de gamme,7,Samsung,1010.0,771.608,False,13,9,19,True,2022-08-19 00:00:00
+364,ELE-0364,Ordinateur portable Samsung milieu de gamme,7,Samsung,2345.0,1748.038,False,22,4,14,True,2022-08-19 00:00:00
+365,ELE-0365,Ordinateur portable Samsung haut de gamme,7,Samsung,4785.0,3402.958,False,2,6,28,True,2022-08-19 00:00:00
+366,ELE-0366,Ordinateur portable HP entrée de gamme,7,HP,1080.0,889.124,False,44,9,23,True,2022-08-19 00:00:00
+367,ELE-0367,Ordinateur portable HP milieu de gamme,7,HP,2265.0,1443.96,False,8,6,17,True,2022-08-19 00:00:00
+368,ELE-0368,Ordinateur portable HP haut de gamme,7,HP,4935.0,3700.543,False,3,5,28,True,2022-08-19 00:00:00
+369,ELE-0369,Ordinateur portable JBL entrée de gamme,7,JBL,1115.0,769.257,False,1,2,22,True,2022-08-19 00:00:00
+370,ELE-0370,Ordinateur portable JBL milieu de gamme,7,JBL,2435.0,1894.07,False,16,7,19,True,2022-08-19 00:00:00
+371,ELE-0371,Ordinateur portable JBL haut de gamme,7,JBL,4850.0,3851.686,False,3,4,21,True,2022-08-19 00:00:00
+372,ELE-0372,Télévision Xiaomi entrée de gamme,7,Xiaomi,530.0,323.638,False,5,2,24,True,2022-08-19 00:00:00
+373,ELE-0373,Télévision Xiaomi milieu de gamme,7,Xiaomi,1305.0,840.638,False,3,1,23,True,2022-08-19 00:00:00
+374,ELE-0374,Télévision Xiaomi haut de gamme,7,Xiaomi,2885.0,1743.882,False,10,3,29,True,2022-08-19 00:00:00
+375,ELE-0375,Télévision Sony entrée de gamme,7,Sony,975.0,770.986,False,13,0,17,True,2022-08-19 00:00:00
+376,ELE-0376,Télévision Sony milieu de gamme,7,Sony,2205.0,1366.084,False,5,2,29,True,2022-08-19 00:00:00
+377,ELE-0377,Télévision Sony haut de gamme,7,Sony,4205.0,2961.638,False,4,2,22,True,2022-08-19 00:00:00
+378,ELE-0378,Télévision Apple entrée de gamme,7,Apple,930.0,727.674,False,0,1,16,True,2022-08-19 00:00:00
+379,ELE-0379,Télévision Apple milieu de gamme,7,Apple,2155.0,1461.205,False,8,0,16,True,2022-08-19 00:00:00
+380,ELE-0380,Télévision Apple haut de gamme,7,Apple,4895.0,3205.711,False,5,2,26,True,2022-08-19 00:00:00
+381,ELE-0381,Écouteurs sans fil Xiaomi entrée de gamme,7,Xiaomi,50.35,40.931,False,1,3,28,True,2022-08-19 00:00:00
+382,ELE-0382,Écouteurs sans fil Xiaomi milieu de gamme,7,Xiaomi,105.0,69.77,False,2,4,24,True,2022-08-19 00:00:00
+383,ELE-0383,Écouteurs sans fil Xiaomi haut de gamme,7,Xiaomi,230.0,176.766,False,12,7,30,True,2022-08-19 00:00:00
+384,ELE-0384,Écouteurs sans fil Philips entrée de gamme,7,Philips,68.25,53.811,False,8,3,22,True,2022-08-19 00:00:00
+385,ELE-0385,Écouteurs sans fil Philips milieu de gamme,7,Philips,140.0,113.496,False,9,3,19,True,2022-08-19 00:00:00
+386,ELE-0386,Écouteurs sans fil Philips haut de gamme,7,Philips,305.0,191.837,False,2,6,25,True,2022-08-19 00:00:00
+387,ELE-0387,Écouteurs sans fil HP entrée de gamme,7,HP,62.4,48.166,False,8,5,22,True,2022-08-19 00:00:00
+388,ELE-0388,Écouteurs sans fil HP milieu de gamme,7,HP,140.0,99.438,False,4,4,23,True,2022-08-19 00:00:00
+389,ELE-0389,Écouteurs sans fil HP haut de gamme,7,HP,310.0,233.615,False,2,4,22,True,2022-08-19 00:00:00
+390,ELE-0390,Chargeur Xiaomi,7,Xiaomi,22.85,15.961,False,17,4,18,True,2022-08-19 00:00:00
+391,ELE-0391,Chargeur HP,7,HP,27.7,20.73,False,6,4,24,True,2022-08-19 00:00:00
+392,ELE-0392,Chargeur Philips,7,Philips,27.1,16.939,False,13,5,22,True,2022-08-19 00:00:00
+393,ELE-0393,Coque de téléphone Huawei noir,7,Huawei,22.25,16.867,False,3,1,30,True,2022-08-19 00:00:00
+394,ELE-0394,Coque de téléphone Huawei beige,7,Huawei,21.85,16.098,False,2,5,30,True,2022-08-19 00:00:00
+395,ELE-0395,Coque de téléphone HP noir,7,HP,23.0,13.893,False,3,1,15,True,2022-08-19 00:00:00
+396,ELE-0396,Coque de téléphone HP beige,7,HP,21.35,18.03,False,7,5,28,True,2022-08-19 00:00:00
+397,ELE-0397,Coque de téléphone JBL noir,7,JBL,23.45,15.628,False,17,2,14,True,2022-08-19 00:00:00
+398,ELE-0398,Coque de téléphone JBL beige,7,JBL,22.85,16.58,False,3,3,15,True,2022-08-19 00:00:00
+399,ELE-0399,Batterie externe HP entrée de gamme,7,HP,34.5,28.078,False,7,2,21,True,2022-08-19 00:00:00
+400,ELE-0400,Batterie externe HP milieu de gamme,7,HP,79.05,51.115,False,5,2,17,True,2022-08-19 00:00:00
+401,ELE-0401,Batterie externe HP haut de gamme,7,HP,170.0,130.901,False,10,4,14,True,2022-08-19 00:00:00
+402,ELE-0402,Batterie externe JBL entrée de gamme,7,JBL,34.15,23.523,False,2,4,19,True,2022-08-19 00:00:00
+403,ELE-0403,Batterie externe JBL milieu de gamme,7,JBL,70.95,57.693,False,2,4,26,True,2022-08-19 00:00:00
+404,ELE-0404,Batterie externe JBL haut de gamme,7,JBL,165.0,113.134,False,3,6,23,True,2022-08-19 00:00:00
+405,ELE-0405,Batterie externe Sony entrée de gamme,7,Sony,51.1,40.204,False,3,1,22,True,2022-08-19 00:00:00
+406,ELE-0406,Batterie externe Sony milieu de gamme,7,Sony,99.25,74.6,False,3,1,21,True,2022-08-19 00:00:00
+407,ELE-0407,Batterie externe Sony haut de gamme,7,Sony,240.0,153.771,False,2,3,26,True,2022-08-19 00:00:00
+408,ELE-0408,Montre connectée HP entrée de gamme,7,HP,100.0,66.614,False,0,1,14,True,2022-08-19 00:00:00
+409,ELE-0409,Montre connectée HP milieu de gamme,7,HP,205.0,137.038,False,0,1,18,True,2022-08-19 00:00:00
+410,ELE-0410,Montre connectée HP haut de gamme,7,HP,485.0,332.105,False,2,1,17,True,2022-08-19 00:00:00
+411,ELE-0411,Montre connectée Philips entrée de gamme,7,Philips,100.0,65.053,False,1,1,24,True,2022-08-19 00:00:00
+412,ELE-0412,Montre connectée Philips milieu de gamme,7,Philips,220.0,161.25,False,6,3,30,True,2022-08-19 00:00:00
+413,ELE-0413,Montre connectée Philips haut de gamme,7,Philips,490.0,397.423,False,2,3,16,True,2022-08-19 00:00:00
+414,ELE-0414,Montre connectée Samsung entrée de gamme,7,Samsung,100.0,67.711,False,1,1,21,True,2022-08-19 00:00:00
+415,ELE-0415,Montre connectée Samsung milieu de gamme,7,Samsung,235.0,186.243,False,1,2,18,True,2022-08-19 00:00:00
+416,ELE-0416,Montre connectée Samsung haut de gamme,7,Samsung,480.0,383.907,False,3,2,25,True,2022-08-19 00:00:00
+417,ELE-0417,Enceinte bluetooth JBL entrée de gamme,7,JBL,68.85,49.025,False,20,2,21,True,2022-08-19 00:00:00
+418,ELE-0418,Enceinte bluetooth JBL milieu de gamme,7,JBL,150.0,122.978,False,13,4,28,True,2022-08-19 00:00:00
+419,ELE-0419,Enceinte bluetooth JBL haut de gamme,7,JBL,335.0,243.085,False,2,2,29,True,2022-08-19 00:00:00
+420,ELE-0420,Enceinte bluetooth Xiaomi entrée de gamme,7,Xiaomi,53.95,34.417,False,23,7,24,True,2022-08-19 00:00:00
+421,ELE-0421,Enceinte bluetooth Xiaomi milieu de gamme,7,Xiaomi,125.0,83.023,False,10,8,23,True,2022-08-19 00:00:00
+422,ELE-0422,Enceinte bluetooth Xiaomi haut de gamme,7,Xiaomi,265.0,214.527,False,4,0,29,True,2022-08-19 00:00:00
+423,ELE-0423,Enceinte bluetooth Huawei entrée de gamme,7,Huawei,68.35,50.992,False,4,2,22,True,2022-08-19 00:00:00
+424,ELE-0424,Enceinte bluetooth Huawei milieu de gamme,7,Huawei,165.0,122.259,False,1,2,18,True,2022-08-19 00:00:00
+425,ELE-0425,Enceinte bluetooth Huawei haut de gamme,7,Huawei,345.0,212.824,False,2,2,15,True,2022-08-19 00:00:00
+426,ELE-0426,Souris Lenovo entrée de gamme,7,Lenovo,18.15,11.734,False,2,4,29,True,2022-08-19 00:00:00
+427,ELE-0427,Souris Lenovo milieu de gamme,7,Lenovo,41.1,29.208,False,2,1,26,True,2022-08-19 00:00:00
+428,ELE-0428,Souris Lenovo haut de gamme,7,Lenovo,90.25,74.961,False,29,3,15,True,2022-08-19 00:00:00
+429,ELE-0429,Souris LG entrée de gamme,7,LG,16.8,14.059,False,0,1,19,True,2022-08-19 00:00:00
+430,ELE-0430,Souris LG milieu de gamme,7,LG,39.5,25.577,False,2,2,20,True,2022-08-19 00:00:00
+431,ELE-0431,Souris LG haut de gamme,7,LG,89.7,55.326,False,1,1,15,True,2022-08-19 00:00:00
+432,ELE-0432,Souris Xiaomi entrée de gamme,7,Xiaomi,14.55,9.072,False,8,3,25,True,2022-08-19 00:00:00
+433,ELE-0433,Souris Xiaomi milieu de gamme,7,Xiaomi,32.0,20.292,False,1,1,29,True,2022-08-19 00:00:00
+434,ELE-0434,Souris Xiaomi haut de gamme,7,Xiaomi,72.45,44.568,False,1,2,20,True,2022-08-19 00:00:00
+435,ELE-0435,Clavier Samsung entrée de gamme,7,Samsung,29.25,20.388,False,1,1,18,True,2022-08-19 00:00:00
+436,ELE-0436,Clavier Samsung milieu de gamme,7,Samsung,64.55,44.844,False,11,4,18,True,2022-08-19 00:00:00
+437,ELE-0437,Clavier Samsung haut de gamme,7,Samsung,140.0,111.779,False,7,3,30,True,2022-08-19 00:00:00
+438,ELE-0438,Clavier LG entrée de gamme,7,LG,30.2,25.57,False,3,2,14,True,2022-08-19 00:00:00
+439,ELE-0439,Clavier LG milieu de gamme,7,LG,65.05,51.252,False,1,1,15,True,2022-08-19 00:00:00
+440,ELE-0440,Clavier LG haut de gamme,7,LG,135.0,102.227,False,1,2,21,True,2022-08-19 00:00:00
+441,ELE-0441,Clavier Lenovo entrée de gamme,7,Lenovo,28.0,17.055,False,8,5,26,True,2022-08-19 00:00:00
+442,ELE-0442,Clavier Lenovo milieu de gamme,7,Lenovo,70.95,54.071,False,5,1,14,True,2022-08-19 00:00:00
+443,ELE-0443,Clavier Lenovo haut de gamme,7,Lenovo,150.0,97.663,False,0,1,17,True,2022-08-19 00:00:00
+444,ELE-0444,Imprimante Philips entrée de gamme,7,Philips,200.0,155.409,False,7,3,18,True,2022-08-19 00:00:00
+445,ELE-0445,Imprimante Philips milieu de gamme,7,Philips,430.0,262.249,False,2,3,24,True,2022-08-19 00:00:00
+446,ELE-0446,Imprimante Philips haut de gamme,7,Philips,970.0,812.102,False,11,4,14,True,2022-08-19 00:00:00
+447,ELE-0447,Imprimante Xiaomi entrée de gamme,7,Xiaomi,135.0,95.72,False,2,3,27,True,2022-08-19 00:00:00
+448,ELE-0448,Imprimante Xiaomi milieu de gamme,7,Xiaomi,350.0,288.586,False,4,2,22,True,2022-08-19 00:00:00
+449,ELE-0449,Imprimante Xiaomi haut de gamme,7,Xiaomi,745.0,480.657,False,2,2,16,True,2022-08-19 00:00:00
+450,ELE-0450,Imprimante Lenovo entrée de gamme,7,Lenovo,185.0,133.953,False,6,4,18,True,2022-08-19 00:00:00
+451,ELE-0451,Imprimante Lenovo milieu de gamme,7,Lenovo,400.0,280.327,False,21,5,18,True,2022-08-19 00:00:00
+452,ELE-0452,Imprimante Lenovo haut de gamme,7,Lenovo,880.0,571.586,False,2,2,18,True,2022-08-19 00:00:00
+453,ELE-0453,Console de jeux Samsung entrée de gamme,7,Samsung,865.0,611.64,False,7,0,28,True,2022-08-19 00:00:00
+454,ELE-0454,Console de jeux Samsung milieu de gamme,7,Samsung,2080.0,1543.228,False,1,1,19,True,2022-08-19 00:00:00
+455,ELE-0455,Console de jeux Samsung haut de gamme,7,Samsung,4385.0,2946.786,False,4,2,16,True,2022-08-19 00:00:00
+456,ELE-0456,Console de jeux Philips entrée de gamme,7,Philips,950.0,768.438,False,3,2,19,True,2022-08-19 00:00:00
+457,ELE-0457,Console de jeux Philips milieu de gamme,7,Philips,1835.0,1208.67,False,0,1,14,True,2022-08-19 00:00:00
+458,ELE-0458,Console de jeux Philips haut de gamme,7,Philips,4100.0,2961.121,False,1,2,29,True,2022-08-19 00:00:00
+459,ELE-0459,Console de jeux Lenovo entrée de gamme,7,Lenovo,885.0,542.45,False,2,3,30,True,2022-08-19 00:00:00
+460,ELE-0460,Console de jeux Lenovo milieu de gamme,7,Lenovo,1940.0,1496.329,False,2,2,28,True,2022-08-19 00:00:00
+461,ELE-0461,Console de jeux Lenovo haut de gamme,7,Lenovo,4135.0,2958.828,False,22,2,21,True,2022-08-19 00:00:00
+462,ELE-0462,Disque dur externe Apple entrée de gamme,7,Apple,135.0,101.322,False,1,1,16,True,2022-08-19 00:00:00
+463,ELE-0463,Disque dur externe Apple milieu de gamme,7,Apple,315.0,207.706,False,4,4,23,True,2022-08-19 00:00:00
+464,ELE-0464,Disque dur externe Apple haut de gamme,7,Apple,715.0,605.46,False,5,2,14,True,2022-08-19 00:00:00
+465,ELE-0465,Disque dur externe Philips entrée de gamme,7,Philips,110.0,82.284,False,3,2,28,True,2022-08-19 00:00:00
+466,ELE-0466,Disque dur externe Philips milieu de gamme,7,Philips,250.0,211.953,False,3,2,20,True,2022-08-19 00:00:00
+467,ELE-0467,Disque dur externe Philips haut de gamme,7,Philips,560.0,413.736,False,0,1,17,True,2022-08-19 00:00:00
+468,ELE-0468,Disque dur externe Huawei entrée de gamme,7,Huawei,110.0,88.159,False,3,0,27,True,2022-08-19 00:00:00
+469,ELE-0469,Disque dur externe Huawei milieu de gamme,7,Huawei,245.0,167.199,False,11,3,23,True,2022-08-19 00:00:00
+470,ELE-0470,Disque dur externe Huawei haut de gamme,7,Huawei,520.0,381.867,False,12,7,25,True,2022-08-19 00:00:00
+471,ELE-0471,Carte mémoire Sony entrée de gamme,7,Sony,21.95,13.85,False,1,1,15,True,2022-08-19 00:00:00
+472,ELE-0472,Carte mémoire Sony milieu de gamme,7,Sony,50.35,41.542,False,1,1,15,True,2022-08-19 00:00:00
+473,ELE-0473,Carte mémoire Sony haut de gamme,7,Sony,105.0,82.88,False,0,1,15,True,2022-08-19 00:00:00
+474,ELE-0474,Carte mémoire LG entrée de gamme,7,LG,14.8,10.073,False,4,3,17,True,2022-08-19 00:00:00
+475,ELE-0475,Carte mémoire LG milieu de gamme,7,LG,35.95,25.499,False,18,4,30,True,2022-08-19 00:00:00
+476,ELE-0476,Carte mémoire LG haut de gamme,7,LG,79.2,51.528,False,6,3,19,True,2022-08-19 00:00:00
+477,ELE-0477,Carte mémoire Huawei entrée de gamme,7,Huawei,15.45,10.832,False,11,0,22,True,2022-08-19 00:00:00
+478,ELE-0478,Carte mémoire Huawei milieu de gamme,7,Huawei,34.4,26.834,False,3,2,18,True,2022-08-19 00:00:00
+479,ELE-0479,Carte mémoire Huawei haut de gamme,7,Huawei,72.1,48.184,False,1,1,27,True,2022-08-19 00:00:00
+480,MAI-0480,Ventilateur Philips entrée de gamme,8,Philips,62.3,40.834,False,3,2,11,True,2022-08-19 00:00:00
+481,MAI-0481,Ventilateur Philips milieu de gamme,8,Philips,135.0,100.958,False,2,2,21,True,2022-08-19 00:00:00
+482,MAI-0482,Ventilateur Philips haut de gamme,8,Philips,265.0,193.434,False,47,13,17,True,2022-08-19 00:00:00
+483,MAI-0483,Ventilateur Moulinex entrée de gamme,8,Moulinex,58.75,38.085,False,11,14,24,True,2022-08-19 00:00:00
+484,MAI-0484,Ventilateur Moulinex milieu de gamme,8,Moulinex,140.0,87.701,False,0,10,25,True,2022-08-19 00:00:00
+485,MAI-0485,Ventilateur Moulinex haut de gamme,8,Moulinex,285.0,226.041,False,1,3,19,True,2022-08-19 00:00:00
+486,MAI-0486,Climatiseur Casa Plus entrée de gamme,8,Casa Plus,620.0,379.896,False,11,8,24,True,2022-08-19 00:00:00
+487,MAI-0487,Climatiseur Casa Plus milieu de gamme,8,Casa Plus,1310.0,855.345,False,17,6,24,True,2022-08-19 00:00:00
+488,MAI-0488,Climatiseur Casa Plus haut de gamme,8,Casa Plus,2945.0,2269.87,False,8,6,17,True,2022-08-19 00:00:00
+489,MAI-0489,Climatiseur Tefal entrée de gamme,8,Tefal,1015.0,847.614,False,1,2,23,True,2022-08-19 00:00:00
+490,MAI-0490,Climatiseur Tefal milieu de gamme,8,Tefal,2305.0,1649.573,False,2,1,23,True,2022-08-19 00:00:00
+491,MAI-0491,Climatiseur Tefal haut de gamme,8,Tefal,4800.0,3883.969,False,8,1,11,True,2022-08-19 00:00:00
+492,MAI-0492,Radiateur électrique Philips entrée de gamme,8,Philips,125.0,92.604,False,6,3,13,True,2022-08-19 00:00:00
+493,MAI-0493,Radiateur électrique Philips milieu de gamme,8,Philips,275.0,175.381,False,1,1,10,True,2022-08-19 00:00:00
+494,MAI-0494,Radiateur électrique Philips haut de gamme,8,Philips,615.0,464.348,False,4,4,24,True,2022-08-19 00:00:00
+495,MAI-0495,Radiateur électrique Moulinex entrée de gamme,8,Moulinex,125.0,104.94,False,1,1,12,True,2022-08-19 00:00:00
+496,MAI-0496,Radiateur électrique Moulinex milieu de gamme,8,Moulinex,280.0,203.681,False,3,3,22,True,2022-08-19 00:00:00
+497,MAI-0497,Radiateur électrique Moulinex haut de gamme,8,Moulinex,650.0,430.597,False,4,6,24,True,2022-08-19 00:00:00
+498,MAI-0498,Couverture Moulinex noir,8,Moulinex,99.25,71.938,False,22,3,14,True,2022-08-19 00:00:00
+499,MAI-0499,Couverture Moulinex bleu,8,Moulinex,92.95,71.868,False,7,2,13,True,2022-08-19 00:00:00
+500,MAI-0500,Couverture Dar & Co noir,8,Dar & Co,96.85,73.065,False,2,3,14,True,2022-08-19 00:00:00
+501,MAI-0501,Couverture Dar & Co bleu,8,Dar & Co,96.35,72.358,False,1,2,17,True,2022-08-19 00:00:00
+502,MAI-0502,Micro-ondes Casa Plus entrée de gamme,8,Casa Plus,96.65,58.372,False,2,1,20,True,2022-08-19 00:00:00
+503,MAI-0503,Micro-ondes Casa Plus milieu de gamme,8,Casa Plus,215.0,162.32,False,2,4,22,True,2022-08-19 00:00:00
+504,MAI-0504,Micro-ondes Casa Plus haut de gamme,8,Casa Plus,455.0,368.118,False,20,6,21,True,2022-08-19 00:00:00
+505,MAI-0505,Micro-ondes Moulinex entrée de gamme,8,Moulinex,115.0,78.613,False,0,1,13,True,2022-08-19 00:00:00
+506,MAI-0506,Micro-ondes Moulinex milieu de gamme,8,Moulinex,265.0,209.858,False,1,1,22,True,2022-08-19 00:00:00
+507,MAI-0507,Micro-ondes Moulinex haut de gamme,8,Moulinex,555.0,345.312,False,6,3,20,True,2022-08-19 00:00:00
+508,MAI-0508,Mixeur Tefal entrée de gamme,8,Tefal,77.95,55.671,False,0,1,16,True,2022-08-19 00:00:00
+509,MAI-0509,Mixeur Tefal milieu de gamme,8,Tefal,175.0,131.871,False,3,2,22,True,2022-08-19 00:00:00
+510,MAI-0510,Mixeur Tefal haut de gamme,8,Tefal,385.0,309.854,False,3,0,20,True,2022-08-19 00:00:00
+511,MAI-0511,Mixeur Moulinex entrée de gamme,8,Moulinex,57.6,41.677,False,12,3,16,True,2022-08-19 00:00:00
+512,MAI-0512,Mixeur Moulinex milieu de gamme,8,Moulinex,130.0,106.518,False,6,7,23,True,2022-08-19 00:00:00
+513,MAI-0513,Mixeur Moulinex haut de gamme,8,Moulinex,300.0,222.841,False,9,5,21,True,2022-08-19 00:00:00
+514,MAI-0514,Cafetière Casa Plus entrée de gamme,8,Casa Plus,74.9,46.483,False,4,7,23,True,2022-08-19 00:00:00
+515,MAI-0515,Cafetière Casa Plus milieu de gamme,8,Casa Plus,155.0,109.608,False,2,4,24,True,2022-08-19 00:00:00
+516,MAI-0516,Cafetière Casa Plus haut de gamme,8,Casa Plus,355.0,230.606,False,17,5,23,True,2022-08-19 00:00:00
+517,MAI-0517,Cafetière Moulinex entrée de gamme,8,Moulinex,87.1,58.598,False,6,3,22,True,2022-08-19 00:00:00
+518,MAI-0518,Cafetière Moulinex milieu de gamme,8,Moulinex,190.0,145.568,False,1,1,11,True,2022-08-19 00:00:00
+519,MAI-0519,Cafetière Moulinex haut de gamme,8,Moulinex,430.0,338.042,False,8,3,25,True,2022-08-19 00:00:00
+520,MAI-0520,Bouilloire Dar & Co entrée de gamme,8,Dar & Co,35.2,23.107,False,7,4,19,True,2022-08-19 00:00:00
+521,MAI-0521,Bouilloire Dar & Co milieu de gamme,8,Dar & Co,75.6,50.009,False,3,2,19,True,2022-08-19 00:00:00
+522,MAI-0522,Bouilloire Dar & Co haut de gamme,8,Dar & Co,170.0,126.43,False,3,3,22,True,2022-08-19 00:00:00
+523,MAI-0523,Bouilloire Casa Plus entrée de gamme,8,Casa Plus,26.35,18.436,False,10,1,14,True,2022-08-19 00:00:00
+524,MAI-0524,Bouilloire Casa Plus milieu de gamme,8,Casa Plus,62.25,50.078,False,26,6,19,True,2022-08-19 00:00:00
+525,MAI-0525,Bouilloire Casa Plus haut de gamme,8,Casa Plus,130.0,105.744,False,53,4,11,True,2022-08-19 00:00:00
+526,MAI-0526,Service de vaisselle Moulinex entrée de gamme,8,Moulinex,81.1,62.273,False,1,2,17,True,2022-08-19 00:00:00
+527,MAI-0527,Service de vaisselle Moulinex milieu de gamme,8,Moulinex,170.0,139.219,False,4,2,18,True,2022-08-19 00:00:00
+528,MAI-0528,Service de vaisselle Moulinex haut de gamme,8,Moulinex,370.0,258.38,False,2,3,23,True,2022-08-19 00:00:00
+529,MAI-0529,Service de vaisselle Philips entrée de gamme,8,Philips,76.25,61.234,False,7,3,21,True,2022-08-19 00:00:00
+530,MAI-0530,Service de vaisselle Philips milieu de gamme,8,Philips,170.0,111.773,False,1,1,18,True,2022-08-19 00:00:00
+531,MAI-0531,Service de vaisselle Philips haut de gamme,8,Philips,360.0,238.47,False,5,2,20,True,2022-08-19 00:00:00
+532,MAI-0532,Draps Moulinex noir,8,Moulinex,85.9,63.491,False,0,5,24,True,2022-08-19 00:00:00
+533,MAI-0533,Draps Moulinex bleu,8,Moulinex,82.65,53.06,False,21,5,22,True,2022-08-19 00:00:00
+534,MAI-0534,Draps Tefal noir,8,Tefal,115.0,80.312,False,3,1,24,True,2022-08-19 00:00:00
+535,MAI-0535,Draps Tefal bleu,8,Tefal,120.0,82.023,False,1,2,10,True,2022-08-19 00:00:00
+536,MAI-0536,Matelas Casa Plus entrée de gamme,8,Casa Plus,170.0,126.45,False,1,1,18,True,2022-08-19 00:00:00
+537,MAI-0537,Matelas Casa Plus milieu de gamme,8,Casa Plus,380.0,300.657,False,26,3,17,True,2022-08-19 00:00:00
+538,MAI-0538,Matelas Casa Plus haut de gamme,8,Casa Plus,795.0,575.784,False,9,0,22,True,2022-08-19 00:00:00
+539,MAI-0539,Matelas Philips entrée de gamme,8,Philips,190.0,153.776,False,9,1,19,True,2022-08-19 00:00:00
+540,MAI-0540,Matelas Philips milieu de gamme,8,Philips,475.0,367.938,False,3,1,24,True,2022-08-19 00:00:00
+541,MAI-0541,Matelas Philips haut de gamme,8,Philips,1005.0,833.926,False,7,5,19,True,2022-08-19 00:00:00
+542,MAI-0542,Aspirateur Dar & Co entrée de gamme,8,Dar & Co,170.0,130.702,False,17,5,23,True,2022-08-19 00:00:00
+543,MAI-0543,Aspirateur Dar & Co milieu de gamme,8,Dar & Co,380.0,312.305,False,20,3,25,True,2022-08-19 00:00:00
+544,MAI-0544,Aspirateur Dar & Co haut de gamme,8,Dar & Co,800.0,609.719,False,5,1,11,True,2022-08-19 00:00:00
+545,MAI-0545,Aspirateur Moulinex entrée de gamme,8,Moulinex,180.0,112.65,False,5,3,14,True,2022-08-19 00:00:00
+546,MAI-0546,Aspirateur Moulinex milieu de gamme,8,Moulinex,355.0,274.405,False,3,1,21,True,2022-08-19 00:00:00
+547,MAI-0547,Aspirateur Moulinex haut de gamme,8,Moulinex,830.0,671.442,False,1,0,18,True,2022-08-19 00:00:00
+548,MAI-0548,Fer à repasser Casa Plus entrée de gamme,8,Casa Plus,30.05,22.739,False,2,2,23,True,2022-08-19 00:00:00
+549,MAI-0549,Fer à repasser Casa Plus milieu de gamme,8,Casa Plus,67.35,57.218,False,5,5,19,True,2022-08-19 00:00:00
+550,MAI-0550,Fer à repasser Casa Plus haut de gamme,8,Casa Plus,145.0,95.873,False,6,2,10,True,2022-08-19 00:00:00
+551,MAI-0551,Fer à repasser Tefal entrée de gamme,8,Tefal,53.85,34.541,False,1,1,13,True,2022-08-19 00:00:00
+552,MAI-0552,Fer à repasser Tefal milieu de gamme,8,Tefal,115.0,69.813,False,9,0,23,True,2022-08-19 00:00:00
+553,MAI-0553,Fer à repasser Tefal haut de gamme,8,Tefal,265.0,187.793,False,1,3,22,True,2022-08-19 00:00:00
+554,MAI-0554,Casseroles Philips entrée de gamme,8,Philips,26.25,22.186,False,2,1,10,True,2022-08-19 00:00:00
+555,MAI-0555,Casseroles Philips milieu de gamme,8,Philips,58.35,45.752,False,20,4,17,True,2022-08-19 00:00:00
+556,MAI-0556,Casseroles Philips haut de gamme,8,Philips,135.0,108.891,False,11,3,15,True,2022-08-19 00:00:00
+557,MAI-0557,Casseroles Dar & Co entrée de gamme,8,Dar & Co,26.55,18.397,False,19,5,20,True,2022-08-19 00:00:00
+558,MAI-0558,Casseroles Dar & Co milieu de gamme,8,Dar & Co,61.15,43.39,False,5,6,22,True,2022-08-19 00:00:00
+559,MAI-0559,Casseroles Dar & Co haut de gamme,8,Dar & Co,140.0,86.247,False,33,3,13,True,2022-08-19 00:00:00
+560,MAI-0560,Lampe Dar & Co bleu,8,Dar & Co,50.95,40.225,False,5,2,17,True,2022-08-19 00:00:00
+561,MAI-0561,Lampe Dar & Co beige,8,Dar & Co,50.3,35.391,False,5,2,20,True,2022-08-19 00:00:00
+562,MAI-0562,Lampe Tefal bleu,8,Tefal,63.15,44.439,False,1,3,23,True,2022-08-19 00:00:00
+563,MAI-0563,Lampe Tefal beige,8,Tefal,63.85,38.888,False,0,2,16,True,2022-08-19 00:00:00
+564,MAI-0564,Tapis Tefal noir,8,Tefal,275.0,183.877,False,1,1,15,True,2022-08-19 00:00:00
+565,MAI-0565,Tapis Tefal beige,8,Tefal,285.0,177.667,False,5,2,18,True,2022-08-19 00:00:00
+566,MAI-0566,Tapis Casa Plus noir,8,Casa Plus,175.0,114.705,False,2,3,17,True,2022-08-19 00:00:00
+567,MAI-0567,Tapis Casa Plus beige,8,Casa Plus,170.0,108.228,False,70,10,25,True,2022-08-19 00:00:00
+568,MAI-0568,Barbecue et charbon Moulinex entrée de gamme,8,Moulinex,26.05,21.976,False,0,10,25,True,2022-08-19 00:00:00
+569,MAI-0569,Barbecue et charbon Moulinex milieu de gamme,8,Moulinex,61.2,42.594,False,18,7,14,True,2022-08-19 00:00:00
+570,MAI-0570,Barbecue et charbon Moulinex haut de gamme,8,Moulinex,130.0,99.085,False,41,5,12,True,2022-08-19 00:00:00
+571,MAI-0571,Barbecue et charbon Philips entrée de gamme,8,Philips,27.8,20.626,False,5,3,23,True,2022-08-19 00:00:00
+572,MAI-0572,Barbecue et charbon Philips milieu de gamme,8,Philips,61.9,44.2,False,1,3,12,True,2022-08-19 00:00:00
+573,MAI-0573,Barbecue et charbon Philips haut de gamme,8,Philips,140.0,85.206,False,12,4,22,True,2022-08-19 00:00:00
+574,MAI-0574,Couscoussier Tefal entrée de gamme,8,Tefal,44.95,27.644,False,3,0,14,True,2022-08-19 00:00:00
+575,MAI-0575,Couscoussier Tefal milieu de gamme,8,Tefal,115.0,89.047,False,3,2,20,True,2022-08-19 00:00:00
+576,MAI-0576,Couscoussier Tefal haut de gamme,8,Tefal,235.0,192.812,False,16,2,22,True,2022-08-19 00:00:00
+577,MAI-0577,Couscoussier Philips entrée de gamme,8,Philips,32.35,21.388,False,2,5,17,True,2022-08-19 00:00:00
+578,MAI-0578,Couscoussier Philips milieu de gamme,8,Philips,71.15,57.185,False,2,2,20,True,2022-08-19 00:00:00
+579,MAI-0579,Couscoussier Philips haut de gamme,8,Philips,170.0,135.93,False,4,4,14,True,2022-08-19 00:00:00
+580,SPO-0580,Ballon de football Sportix entrée de gamme,9,Sportix,16.3,13.502,False,6,2,16,True,2022-08-19 00:00:00
+581,SPO-0581,Ballon de football Sportix milieu de gamme,9,Sportix,36.6,22.068,False,6,2,14,True,2022-08-19 00:00:00
+582,SPO-0582,Ballon de football Sportix haut de gamme,9,Sportix,82.35,54.704,False,4,3,18,True,2022-08-19 00:00:00
+583,SPO-0583,Ballon de football Atlas Sport entrée de gamme,9,Atlas Sport,19.8,14.721,False,7,3,10,True,2022-08-19 00:00:00
+584,SPO-0584,Ballon de football Atlas Sport milieu de gamme,9,Atlas Sport,45.05,37.511,False,2,1,12,True,2022-08-19 00:00:00
+585,SPO-0585,Ballon de football Atlas Sport haut de gamme,9,Atlas Sport,100.0,77.75,False,6,4,14,True,2022-08-19 00:00:00
+586,SPO-0586,Chaussures de running Nord Sport entrée de gamme,9,Nord Sport,110.0,82.672,False,4,4,15,True,2022-08-19 00:00:00
+587,SPO-0587,Chaussures de running Nord Sport milieu de gamme,9,Nord Sport,225.0,144.019,False,15,2,9,True,2022-08-19 00:00:00
+588,SPO-0588,Chaussures de running Nord Sport haut de gamme,9,Nord Sport,490.0,331.919,False,8,2,17,True,2022-08-19 00:00:00
+589,SPO-0589,Chaussures de running Atlas Sport entrée de gamme,9,Atlas Sport,75.55,49.298,False,5,3,13,True,2022-08-19 00:00:00
+590,SPO-0590,Chaussures de running Atlas Sport milieu de gamme,9,Atlas Sport,175.0,130.992,False,2,1,10,True,2022-08-19 00:00:00
+591,SPO-0591,Chaussures de running Atlas Sport haut de gamme,9,Atlas Sport,370.0,276.574,False,8,4,15,True,2022-08-19 00:00:00
+592,SPO-0592,Tapis de yoga Nord Sport,9,Nord Sport,53.7,42.451,False,23,3,10,True,2022-08-19 00:00:00
+593,SPO-0593,Tapis de yoga Atlas Sport,9,Atlas Sport,41.2,34.486,False,6,0,13,True,2022-08-19 00:00:00
+594,SPO-0594,Haltères Sportix entrée de gamme,9,Sportix,28.1,20.869,False,13,4,11,True,2022-08-19 00:00:00
+595,SPO-0595,Haltères Sportix milieu de gamme,9,Sportix,73.5,55.169,False,3,2,8,True,2022-08-19 00:00:00
+596,SPO-0596,Haltères Sportix haut de gamme,9,Sportix,145.0,96.204,False,5,1,8,True,2022-08-19 00:00:00
+597,SPO-0597,Haltères Atlas Sport entrée de gamme,9,Atlas Sport,41.5,24.952,False,6,3,18,True,2022-08-19 00:00:00
+598,SPO-0598,Haltères Atlas Sport milieu de gamme,9,Atlas Sport,84.9,70.558,False,3,2,12,True,2022-08-19 00:00:00
+599,SPO-0599,Haltères Atlas Sport haut de gamme,9,Atlas Sport,185.0,153.488,False,4,4,12,True,2022-08-19 00:00:00
+600,SPO-0600,Vélo Sportix entrée de gamme,9,Sportix,235.0,177.108,False,3,2,14,True,2022-08-19 00:00:00
+601,SPO-0601,Vélo Sportix milieu de gamme,9,Sportix,555.0,370.449,False,9,5,16,True,2022-08-19 00:00:00
+602,SPO-0602,Vélo Sportix haut de gamme,9,Sportix,1140.0,790.568,False,1,1,12,True,2022-08-19 00:00:00
+603,SPO-0603,Vélo Nord Sport entrée de gamme,9,Nord Sport,375.0,293.59,False,0,1,10,True,2022-08-19 00:00:00
+604,SPO-0604,Vélo Nord Sport milieu de gamme,9,Nord Sport,900.0,702.801,False,3,1,7,True,2022-08-19 00:00:00
+605,SPO-0605,Vélo Nord Sport haut de gamme,9,Nord Sport,1895.0,1426.442,False,14,0,16,True,2022-08-19 00:00:00
+606,SPO-0606,Tenue de sport Atlas Sport noir,9,Atlas Sport,90.45,61.422,False,11,5,16,True,2022-08-19 00:00:00
+607,SPO-0607,Tenue de sport Atlas Sport beige,9,Atlas Sport,95.75,79.451,False,65,4,11,True,2022-08-19 00:00:00
+608,SPO-0608,Tenue de sport Sportix noir,9,Sportix,73.15,45.418,False,73,9,18,True,2022-08-19 00:00:00
+609,SPO-0609,Tenue de sport Sportix beige,9,Sportix,75.65,49.086,False,5,3,15,True,2022-08-19 00:00:00
+610,SPO-0610,Maillot de club Atlas Sport noir,9,Atlas Sport,125.0,104.303,False,5,2,14,True,2022-08-19 00:00:00
+611,SPO-0611,Maillot de club Atlas Sport bleu,9,Atlas Sport,115.0,87.873,False,6,3,12,True,2022-08-19 00:00:00
+612,SPO-0612,Maillot de club Sportix noir,9,Sportix,94.15,62.859,False,15,2,14,True,2022-08-19 00:00:00
+613,SPO-0613,Maillot de club Sportix bleu,9,Sportix,98.05,66.95,False,1,4,7,True,2022-08-19 00:00:00
+614,SPO-0614,Raquette de tennis Sportix entrée de gamme,9,Sportix,39.5,30.503,False,1,1,8,True,2022-08-19 00:00:00
+615,SPO-0615,Raquette de tennis Sportix milieu de gamme,9,Sportix,85.65,52.31,False,49,4,12,True,2022-08-19 00:00:00
+616,SPO-0616,Raquette de tennis Sportix haut de gamme,9,Sportix,215.0,132.054,False,4,1,7,True,2022-08-19 00:00:00
+617,SPO-0617,Raquette de tennis Nord Sport entrée de gamme,9,Nord Sport,68.0,57.732,False,3,2,11,True,2022-08-19 00:00:00
+618,SPO-0618,Raquette de tennis Nord Sport milieu de gamme,9,Nord Sport,150.0,117.566,False,4,1,8,True,2022-08-19 00:00:00
+619,SPO-0619,Raquette de tennis Nord Sport haut de gamme,9,Nord Sport,325.0,243.63,False,1,1,17,True,2022-08-19 00:00:00
+620,SPO-0620,Sac de sport Nord Sport noir,9,Nord Sport,92.55,76.725,False,7,3,16,True,2022-08-19 00:00:00
+621,SPO-0621,Sac de sport Nord Sport beige,9,Nord Sport,97.0,75.537,False,3,3,18,True,2022-08-19 00:00:00
+622,SPO-0622,Sac de sport Sportix noir,9,Sportix,58.15,37.631,False,5,7,16,True,2022-08-19 00:00:00
+623,SPO-0623,Sac de sport Sportix beige,9,Sportix,55.65,43.278,False,1,5,14,True,2022-08-19 00:00:00
+624,SPO-0624,Glacière Nord Sport entrée de gamme,9,Nord Sport,50.7,30.475,False,2,2,17,True,2022-08-19 00:00:00
+625,SPO-0625,Glacière Nord Sport milieu de gamme,9,Nord Sport,110.0,79.517,False,3,1,7,True,2022-08-19 00:00:00
+626,SPO-0626,Glacière Nord Sport haut de gamme,9,Nord Sport,255.0,208.085,False,6,2,7,True,2022-08-19 00:00:00
+627,SPO-0627,Glacière Sportix entrée de gamme,9,Sportix,28.05,17.018,False,11,2,12,True,2022-08-19 00:00:00
+628,SPO-0628,Glacière Sportix milieu de gamme,9,Sportix,64.5,47.65,False,11,6,15,True,2022-08-19 00:00:00
+629,SPO-0629,Glacière Sportix haut de gamme,9,Sportix,145.0,114.605,False,1,5,16,True,2022-08-19 00:00:00
+630,SPO-0630,Tente de camping Atlas Sport entrée de gamme,9,Atlas Sport,96.4,57.927,False,1,1,9,True,2022-08-19 00:00:00
+631,SPO-0631,Tente de camping Atlas Sport milieu de gamme,9,Atlas Sport,230.0,178.323,False,8,2,8,True,2022-08-19 00:00:00
+632,SPO-0632,Tente de camping Atlas Sport haut de gamme,9,Atlas Sport,480.0,377.748,False,4,1,14,True,2022-08-19 00:00:00
+633,SPO-0633,Tente de camping Nord Sport entrée de gamme,9,Nord Sport,130.0,86.913,False,2,1,7,True,2022-08-19 00:00:00
+634,SPO-0634,Tente de camping Nord Sport milieu de gamme,9,Nord Sport,320.0,203.12,False,5,1,18,True,2022-08-19 00:00:00
+635,SPO-0635,Tente de camping Nord Sport haut de gamme,9,Nord Sport,650.0,468.571,False,1,1,15,True,2022-08-19 00:00:00
+636,JOU-0636,Poupée Bébé Doux noir,10,Bébé Doux,39.9,33.457,False,12,2,9,True,2022-08-19 00:00:00
+637,JOU-0637,Poupée Bébé Doux bleu,10,Bébé Doux,40.55,30.037,False,2,0,11,True,2022-08-19 00:00:00
+638,JOU-0638,Poupée Kidoo noir,10,Kidoo,30.5,22.541,False,16,3,10,True,2022-08-19 00:00:00
+639,JOU-0639,Poupée Kidoo bleu,10,Kidoo,33.0,27.814,False,10,7,16,True,2022-08-19 00:00:00
+640,JOU-0640,Jeu de construction Bébé Doux entrée de gamme,10,Bébé Doux,51.9,32.456,False,18,1,7,True,2022-08-19 00:00:00
+641,JOU-0641,Jeu de construction Bébé Doux milieu de gamme,10,Bébé Doux,125.0,77.479,False,2,2,10,True,2022-08-19 00:00:00
+642,JOU-0642,Jeu de construction Bébé Doux haut de gamme,10,Bébé Doux,250.0,164.255,False,2,1,7,True,2022-08-19 00:00:00
+643,JOU-0643,Jeu de construction Petit Monde entrée de gamme,10,Petit Monde,51.5,32.705,False,6,4,10,True,2022-08-19 00:00:00
+644,JOU-0644,Jeu de construction Petit Monde milieu de gamme,10,Petit Monde,125.0,97.004,False,22,2,14,True,2022-08-19 00:00:00
+645,JOU-0645,Jeu de construction Petit Monde haut de gamme,10,Petit Monde,260.0,177.049,False,2,4,14,True,2022-08-19 00:00:00
+646,JOU-0646,Voiture télécommandée Kidoo entrée de gamme,10,Kidoo,33.75,21.859,False,58,3,7,True,2022-08-19 00:00:00
+647,JOU-0647,Voiture télécommandée Kidoo milieu de gamme,10,Kidoo,69.1,48.947,False,33,5,14,True,2022-08-19 00:00:00
+648,JOU-0648,Voiture télécommandée Kidoo haut de gamme,10,Kidoo,165.0,119.277,False,14,3,7,True,2022-08-19 00:00:00
+649,JOU-0649,Voiture télécommandée Petit Monde entrée de gamme,10,Petit Monde,37.9,27.281,False,12,3,18,True,2022-08-19 00:00:00
+650,JOU-0650,Voiture télécommandée Petit Monde milieu de gamme,10,Petit Monde,86.75,57.601,False,0,4,18,True,2022-08-19 00:00:00
+651,JOU-0651,Voiture télécommandée Petit Monde haut de gamme,10,Petit Monde,210.0,129.757,False,12,3,7,True,2022-08-19 00:00:00
+652,JOU-0652,Puzzle Maxi Jeux bleu,10,Maxi Jeux,35.0,27.453,False,4,1,8,True,2022-08-19 00:00:00
+653,JOU-0653,Puzzle Maxi Jeux beige,10,Maxi Jeux,34.8,24.656,False,19,3,8,True,2022-08-19 00:00:00
+654,JOU-0654,Puzzle Petit Monde bleu,10,Petit Monde,23.7,19.238,False,10,2,8,True,2022-08-19 00:00:00
+655,JOU-0655,Puzzle Petit Monde beige,10,Petit Monde,24.1,20.148,False,1,1,17,True,2022-08-19 00:00:00
+656,JOU-0656,Poussette Maxi Jeux entrée de gamme,10,Maxi Jeux,245.0,179.136,False,2,1,11,True,2022-08-19 00:00:00
+657,JOU-0657,Poussette Maxi Jeux milieu de gamme,10,Maxi Jeux,575.0,393.895,False,9,0,11,True,2022-08-19 00:00:00
+658,JOU-0658,Poussette Maxi Jeux haut de gamme,10,Maxi Jeux,1245.0,956.125,False,1,1,8,True,2022-08-19 00:00:00
+659,JOU-0659,Poussette Kidoo entrée de gamme,10,Kidoo,150.0,104.727,False,8,2,13,True,2022-08-19 00:00:00
+660,JOU-0660,Poussette Kidoo milieu de gamme,10,Kidoo,350.0,253.355,False,13,0,8,True,2022-08-19 00:00:00
+661,JOU-0661,Poussette Kidoo haut de gamme,10,Kidoo,795.0,611.741,False,14,1,17,True,2022-08-19 00:00:00
+662,JOU-0662,Lait bébé Maxi Jeux 500 g,10,Maxi Jeux,20.7,16.012,False,6,2,10,True,2022-08-19 00:00:00
+663,JOU-0663,Lait bébé Maxi Jeux 2 kg,10,Maxi Jeux,65.4,53.836,False,4,2,17,True,2022-08-19 00:00:00
+664,JOU-0664,Lait bébé Bébé Doux 500 g,10,Bébé Doux,15.55,10.98,False,15,8,17,True,2022-08-19 00:00:00
+665,JOU-0665,Lait bébé Bébé Doux 2 kg,10,Bébé Doux,53.65,44.989,False,26,7,8,True,2022-08-19 00:00:00
+666,JOU-0666,Couches bébé Petit Monde lot de 3,10,Petit Monde,88.0,73.58,False,13,8,15,True,2022-08-19 00:00:00
+667,JOU-0667,Couches bébé Petit Monde lot de 6,10,Petit Monde,165.0,127.819,False,14,7,14,True,2022-08-19 00:00:00
+668,JOU-0668,Couches bébé Kidoo lot de 3,10,Kidoo,75.0,46.402,False,11,4,7,True,2022-08-19 00:00:00
+669,JOU-0669,Couches bébé Kidoo lot de 6,10,Kidoo,135.0,83.323,False,15,12,12,True,2022-08-19 00:00:00
+670,JOU-0670,Biberon Petit Monde,10,Petit Monde,14.6,10.643,False,18,4,17,True,2022-08-19 00:00:00
+671,JOU-0671,Biberon Kidoo,10,Kidoo,11.8,7.475,False,16,4,13,True,2022-08-19 00:00:00
+672,JOU-0672,Jeu de société Kidoo noir,10,Kidoo,35.5,21.809,False,16,4,10,True,2022-08-19 00:00:00
+673,JOU-0673,Jeu de société Kidoo beige,10,Kidoo,36.4,25.504,False,4,4,17,True,2022-08-19 00:00:00
+674,JOU-0674,Jeu de société Petit Monde noir,10,Petit Monde,43.4,35.571,False,15,2,12,True,2022-08-19 00:00:00
+675,JOU-0675,Jeu de société Petit Monde beige,10,Petit Monde,45.25,38.288,False,12,1,16,True,2022-08-19 00:00:00
+676,JOU-0676,Trottinette Petit Monde entrée de gamme,10,Petit Monde,67.35,50.449,False,4,2,10,True,2022-08-19 00:00:00
+677,JOU-0677,Trottinette Petit Monde milieu de gamme,10,Petit Monde,155.0,107.119,False,7,1,8,True,2022-08-19 00:00:00
+678,JOU-0678,Trottinette Petit Monde haut de gamme,10,Petit Monde,330.0,225.068,False,11,1,11,True,2022-08-19 00:00:00
+679,JOU-0679,Trottinette Bébé Doux entrée de gamme,10,Bébé Doux,65.95,39.586,False,11,2,8,True,2022-08-19 00:00:00
+680,JOU-0680,Trottinette Bébé Doux milieu de gamme,10,Bébé Doux,145.0,119.708,False,5,5,18,True,2022-08-19 00:00:00
+681,JOU-0681,Trottinette Bébé Doux haut de gamme,10,Bébé Doux,355.0,283.073,False,41,4,11,True,2022-08-19 00:00:00
+682,SCO-0682,Cartable Papyrus noir,11,Papyrus,86.2,72.554,False,24,9,8,True,2022-08-19 00:00:00
+683,SCO-0683,Cartable Papyrus beige,11,Papyrus,93.95,65.988,False,32,7,11,True,2022-08-19 00:00:00
+684,SCO-0684,Cartable Ecolino noir,11,Ecolino,70.6,58.812,False,63,27,9,True,2022-08-19 00:00:00
+685,SCO-0685,Cartable Ecolino beige,11,Ecolino,76.6,62.014,False,88,13,10,True,2022-08-19 00:00:00
+686,SCO-0686,Cahiers Smart Class lot de 3,11,Smart Class,13.2,10.745,False,31,4,10,True,2022-08-19 00:00:00
+687,SCO-0687,Cahiers Smart Class lot de 6,11,Smart Class,24.2,18.858,False,182,13,8,True,2022-08-19 00:00:00
+688,SCO-0688,Cahiers Papyrus lot de 3,11,Papyrus,9.85,7.315,False,80,12,8,True,2022-08-19 00:00:00
+689,SCO-0689,Cahiers Papyrus lot de 6,11,Papyrus,19.0,14.094,False,132,47,9,True,2022-08-19 00:00:00
+690,SCO-0690,Stylos Papyrus lot de 3,11,Papyrus,21.0,17.699,False,60,18,12,True,2022-08-19 00:00:00
+691,SCO-0691,Stylos Papyrus lot de 6,11,Papyrus,39.5,25.4,False,107,12,13,True,2022-08-19 00:00:00
+692,SCO-0692,Stylos Smart Class lot de 3,11,Smart Class,32.65,20.485,False,12,7,12,True,2022-08-19 00:00:00
+693,SCO-0693,Stylos Smart Class lot de 6,11,Smart Class,55.35,34.713,False,9,7,8,True,2022-08-19 00:00:00
+694,SCO-0694,Trousse Ecolino bleu,11,Ecolino,14.8,11.489,False,117,19,9,True,2022-08-19 00:00:00
+695,SCO-0695,Trousse Ecolino beige,11,Ecolino,14.2,9.068,False,16,6,8,True,2022-08-19 00:00:00
+696,SCO-0696,Trousse Papyrus bleu,11,Papyrus,18.05,11.846,False,13,8,13,True,2022-08-19 00:00:00
+697,SCO-0697,Trousse Papyrus beige,11,Papyrus,18.7,15.884,False,53,10,7,True,2022-08-19 00:00:00
+698,SCO-0698,Calculatrice Papyrus entrée de gamme,11,Papyrus,16.1,11.75,False,4,9,5,True,2022-08-19 00:00:00
+699,SCO-0699,Calculatrice Papyrus milieu de gamme,11,Papyrus,38.95,29.433,False,107,17,12,True,2022-08-19 00:00:00
+700,SCO-0700,Calculatrice Papyrus haut de gamme,11,Papyrus,83.65,69.105,False,140,6,7,True,2022-08-19 00:00:00
+701,SCO-0701,Calculatrice Smart Class entrée de gamme,11,Smart Class,23.9,17.225,False,20,7,14,True,2022-08-19 00:00:00
+702,SCO-0702,Calculatrice Smart Class milieu de gamme,11,Smart Class,51.5,32.708,False,13,3,13,True,2022-08-19 00:00:00
+703,SCO-0703,Calculatrice Smart Class haut de gamme,11,Smart Class,115.0,92.578,False,50,5,9,True,2022-08-19 00:00:00
+704,SCO-0704,Dictionnaire Smart Class,11,Smart Class,44.25,30.994,False,9,4,12,True,2022-08-19 00:00:00
+705,SCO-0705,Dictionnaire Ecolino,11,Ecolino,24.4,17.022,False,16,11,12,True,2022-08-19 00:00:00
+706,SCO-0706,Roman Smart Class bleu,11,Smart Class,28.1,17.172,False,27,5,13,True,2022-08-19 00:00:00
+707,SCO-0707,Roman Smart Class beige,11,Smart Class,29.95,20.118,False,37,3,5,True,2022-08-19 00:00:00
+708,SCO-0708,Roman Ecolino bleu,11,Ecolino,17.1,10.277,False,30,8,10,True,2022-08-19 00:00:00
+709,SCO-0709,Roman Ecolino beige,11,Ecolino,17.3,11.356,False,3,9,8,True,2022-08-19 00:00:00
+710,SCO-0710,Tablier scolaire Ecolino,11,Ecolino,29.8,23.054,False,111,20,8,True,2022-08-19 00:00:00
+711,SCO-0711,Tablier scolaire Smart Class,11,Smart Class,44.8,33.844,False,49,4,6,True,2022-08-19 00:00:00
+712,SCO-0712,Kit colle et ciseaux Smart Class,11,Smart Class,16.45,13.51,False,4,3,11,True,2022-08-19 00:00:00
+713,SCO-0713,Kit colle et ciseaux Ecolino,11,Ecolino,9.35,5.859,False,28,13,10,True,2022-08-19 00:00:00
+714,SCO-0714,Sac à dos Ecolino bleu,11,Ecolino,52.3,41.899,False,45,18,13,True,2022-08-19 00:00:00
+715,SCO-0715,Sac à dos Ecolino beige,11,Ecolino,58.05,46.67,False,4,8,9,True,2022-08-19 00:00:00
+716,SCO-0716,Sac à dos Smart Class bleu,11,Smart Class,89.85,62.655,False,67,8,5,True,2022-08-19 00:00:00
+717,SCO-0717,Sac à dos Smart Class beige,11,Smart Class,99.2,64.733,False,29,12,10,True,2022-08-19 00:00:00
+718,SCO-0718,Livre de cuisine Smart Class,11,Smart Class,47.95,33.769,False,0,1,10,True,2022-08-19 00:00:00
+719,SCO-0719,Livre de cuisine Ecolino,11,Ecolino,28.4,23.359,False,5,2,5,True,2022-08-19 00:00:00
+720,SAN-0720,Vitamine c Vita+ unité,12,Vita+,15.95,11.866,False,21,8,11,True,2022-08-19 00:00:00
+721,SAN-0721,Vitamine c Vita+ lot de 3,12,Vita+,43.4,34.619,False,3,2,9,True,2022-08-19 00:00:00
+722,SAN-0722,Vitamine c Pharma Plus unité,12,Pharma Plus,13.75,9.206,False,6,2,5,True,2022-08-19 00:00:00
+723,SAN-0723,Vitamine c Pharma Plus lot de 3,12,Pharma Plus,35.05,25.298,False,34,8,10,True,2022-08-19 00:00:00
+724,SAN-0724,Magnésium Sana lot de 3,12,Sana,61.75,37.651,False,1,2,9,True,2022-08-19 00:00:00
+725,SAN-0725,Magnésium Sana lot de 6,12,Sana,115.0,81.178,False,21,2,5,True,2022-08-19 00:00:00
+726,SAN-0726,Magnésium Nature Plus lot de 3,12,Nature Plus,81.65,57.768,False,10,1,5,True,2022-08-19 00:00:00
+727,SAN-0727,Magnésium Nature Plus lot de 6,12,Nature Plus,160.0,98.433,False,4,2,6,True,2022-08-19 00:00:00
+728,SAN-0728,Oméga 3 Vita+ unité,12,Vita+,39.65,31.307,False,1,3,9,True,2022-08-19 00:00:00
+729,SAN-0729,Oméga 3 Vita+ lot de 6,12,Vita+,210.0,164.339,False,6,3,11,True,2022-08-19 00:00:00
+730,SAN-0730,Oméga 3 Nature Plus unité,12,Nature Plus,50.0,37.979,False,2,1,10,True,2022-08-19 00:00:00
+731,SAN-0731,Oméga 3 Nature Plus lot de 6,12,Nature Plus,280.0,223.955,False,1,1,11,True,2022-08-19 00:00:00
+732,SAN-0732,Tensiomètre Sana entrée de gamme,12,Sana,41.65,34.433,False,1,1,11,True,2022-08-19 00:00:00
+733,SAN-0733,Tensiomètre Sana milieu de gamme,12,Sana,93.5,78.89,False,10,2,8,True,2022-08-19 00:00:00
+734,SAN-0734,Tensiomètre Sana haut de gamme,12,Sana,215.0,140.352,False,3,2,10,True,2022-08-19 00:00:00
+735,SAN-0735,Tensiomètre Vita+ entrée de gamme,12,Vita+,42.35,26.364,False,6,1,6,True,2022-08-19 00:00:00
+736,SAN-0736,Tensiomètre Vita+ milieu de gamme,12,Vita+,96.55,62.764,False,12,1,7,True,2022-08-19 00:00:00
+737,SAN-0737,Tensiomètre Vita+ haut de gamme,12,Vita+,195.0,153.626,False,3,1,7,True,2022-08-19 00:00:00
+738,SAN-0738,Thermomètre Nature Plus,12,Nature Plus,34.45,22.092,False,3,1,8,True,2022-08-19 00:00:00
+739,SAN-0739,Thermomètre Vita+,12,Vita+,23.95,14.72,False,0,1,7,True,2022-08-19 00:00:00
+740,SAN-0740,Pansements Vita+ unité,12,Vita+,4.9,4.118,False,10,3,10,True,2022-08-19 00:00:00
+741,SAN-0741,Pansements Vita+ lot de 3,12,Vita+,15.55,12.069,False,12,4,11,True,2022-08-19 00:00:00
+742,SAN-0742,Pansements Nature Plus unité,12,Nature Plus,6.25,3.883,False,2,4,7,True,2022-08-19 00:00:00
+743,SAN-0743,Pansements Nature Plus lot de 3,12,Nature Plus,18.8,15.641,False,0,2,12,True,2022-08-19 00:00:00
+744,SAN-0744,Huile essentielle Sana,12,Sana,17.45,11.887,False,15,3,10,True,2022-08-19 00:00:00
+745,SAN-0745,Huile essentielle Vita+,12,Vita+,18.45,14.082,False,6,2,8,True,2022-08-19 00:00:00
+746,SAN-0746,Gel hydroalcoolique Nature Plus 50 cl,12,Nature Plus,3.9,2.514,False,39,2,6,True,2022-08-19 00:00:00
+747,SAN-0747,Gel hydroalcoolique Nature Plus 1 L,12,Nature Plus,6.85,5.188,False,2,1,7,True,2022-08-19 00:00:00
+748,SAN-0748,Gel hydroalcoolique Pharma Plus 50 cl,12,Pharma Plus,2.4,1.778,False,15,4,11,True,2022-08-19 00:00:00
+749,SAN-0749,Gel hydroalcoolique Pharma Plus 1 L,12,Pharma Plus,4.05,2.863,False,6,2,6,True,2022-08-19 00:00:00
+750,SAN-0750,Complément alimentaire Sana lot de 3,12,Sana,125.0,97.592,False,7,2,9,True,2022-08-19 00:00:00
+751,SAN-0751,Complément alimentaire Sana lot de 6,12,Sana,220.0,183.458,False,0,1,9,True,2022-08-19 00:00:00
+752,SAN-0752,Complément alimentaire Vita+ lot de 3,12,Vita+,125.0,89.693,False,11,4,8,True,2022-08-19 00:00:00
+753,SAN-0753,Complément alimentaire Vita+ lot de 6,12,Vita+,245.0,149.446,False,3,2,8,True,2022-08-19 00:00:00
+754,SAN-0754,Sirop contre la toux Pharma Plus,12,Pharma Plus,9.4,7.069,False,14,3,7,True,2022-08-19 00:00:00
+755,SAN-0755,Sirop contre la toux Nature Plus,12,Nature Plus,15.1,10.129,False,3,1,10,True,2022-08-19 00:00:00

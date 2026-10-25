@@ -1,0 +1,41 @@
+user_id,company_name,vehicle_type,zone
+4,Rapido 1,moto,Béja
+5,Tunis Express 1,voiture,Ariana
+6,Sahel Livraison 1,voiture,Tunis
+7,Carthage Cargo 1,camionnette,Ariana
+8,Medina Transport 1,voiture,Siliana
+9,Djerba Logistique 1,moto,Le Kef
+10,Atlas Colis 1,voiture,Bizerte
+11,Express Sud 1,voiture,Manouba
+12,Cap Bon Transport 1,camionnette,Zaghouan
+13,Zitouna Livraison 1,voiture,Tunis
+14,Rapido 2,moto,Béja
+15,Tunis Express 2,moto,Béja
+16,Sahel Livraison 2,voiture,Zaghouan
+17,Carthage Cargo 2,camion,Béja
+18,Medina Transport 2,voiture,Le Kef
+19,Djerba Logistique 2,camionnette,Nabeul
+20,Atlas Colis 2,voiture,Sidi Bouzid
+21,Express Sud 2,moto,Sousse
+22,Cap Bon Transport 2,voiture,Kasserine
+23,Zitouna Livraison 2,moto,Kairouan
+24,Rapido 3,moto,Sidi Bouzid
+25,Tunis Express 3,moto,Sousse
+26,Sahel Livraison 3,moto,Sfax
+27,Carthage Cargo 3,camionnette,Monastir
+28,Medina Transport 3,moto,Mahdia
+29,Djerba Logistique 3,moto,Sidi Bouzid
+30,Atlas Colis 3,moto,Sidi Bouzid
+31,Express Sud 3,voiture,Sfax
+32,Cap Bon Transport 3,moto,Sfax
+33,Zitouna Livraison 3,camionnette,Sidi Bouzid
+34,Rapido 4,camionnette,Gabès
+35,Tunis Express 4,camionnette,Gafsa
+36,Sahel Livraison 4,moto,Gabès
+37,Carthage Cargo 4,camionnette,Gafsa
+38,Medina Transport 4,moto,Tataouine
+39,Djerba Logistique 4,voiture,Médenine
+40,Atlas Colis 4,camionnette,Gabès
+41,Express Sud 4,camionnette,Médenine
+42,Cap Bon Transport 4,voiture,Médenine
+43,Zitouna Livraison 4,camion,Médenine
