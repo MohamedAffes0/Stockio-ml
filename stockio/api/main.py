@@ -34,7 +34,9 @@ class RecommendationRequest(BaseModel):
     household_size: int | None = Field(None, ge=1, le=15)
     governorate: Governorate | None = None
     interests: list[int] | None = Field(None, description="Category identifiers (categories table).")
-    exclude_product_ids: list[int] | None = Field(None, description="Products not to suggest (already in the cart...).")
+    exclude_product_ids: list[int] | None = Field(None, description="Products not to suggest.")
+    cart_product_ids: list[int] | None = Field(None, description="Products in the current cart: never suggested. For a known client, "
+                                                    "the cart stored in the database (carts, cart_items) is excluded too.")
     k: int = Field(TOP_K, ge=1, le=50, description="Number of suggestions.")
 
 class Item(BaseModel):
@@ -42,6 +44,8 @@ class Item(BaseModel):
     product_id: int
     name: str
     category: str
+    description: str | None
+    image_url: str | None
     unit_price: float
     score: float = Field(description="Ranking score, useful for comparing products, not a calibrated probability.")
     already_bought: bool = Field(description="The client has already bought this product: display it under 'your usuals'; otherwise, under 'discover'.")
@@ -85,7 +89,7 @@ def recommendations(req: RecommendationRequest) -> dict:
         raise HTTPException(422, f"Unknown categories: {unknown}")
     profile = Profile(sex=req.sex, age=req.age, occupation=req.occupation, education=req.education, income=req.income,
                         household_size=req.household_size, governorate=req.governorate, interests=req.interests)
-    return rec.recommend(req.client_id, profile, req.k, req.exclude_product_ids)
+    return rec.recommend(req.client_id, profile, req.k, req.exclude_product_ids, req.cart_product_ids)
 
 
 @app.post("/reload")

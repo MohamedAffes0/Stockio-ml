@@ -16,7 +16,7 @@ import joblib
 import numpy as np
 import pandas as pd
 
-from stockio import config
+from stockio import config, db
 from stockio.features import recommendations as F
 from stockio.models import recommendations as R
 
@@ -75,7 +75,6 @@ def build_context() -> Context:
     for name in CLIENT_STATE:
         if getattr(state, name).shape[0] != data.n_clients:
             raise RuntimeError(f"cutoff_state.{name} n'a pas une ligne par client")
-    from stockio import db  # products to display: name, category, current price
 
     products = db.load_table("products").sort_values("id").reset_index(drop=True)
     cats = db.load_table("categories").sort_values("id").reset_index(drop=True)
@@ -155,14 +154,18 @@ class Recommender:
         return "profile" if known_profile else "anonymous"
 
     def recommend(self, client_id: int | None = None, profile: Profile | None = None, k: int = R.TOP_K,
-                    exclude_product_ids: list[int] | None = None) -> dict:
+                  exclude_product_ids: list[int] | None = None, cart_product_ids: list[int] | None = None) -> dict:
         profile = profile or Profile()
+        # Products to never suggest: explicit exclusions, the cart sent by the caller and, for a known client,
+        # the cart stored in the database (read live: the cart changes with every click).
+        excluded = list(exclude_product_ids or []) + list(cart_product_ids or [])
+        if client_id in self.ctx.client_index:
+            excluded += db.load_cart(client_id)
         with self.lock:
             ctx = self.ctx
             mode = self._fill_scratch(ctx, client_id, profile)
             allowed = ctx.allowed.copy()
-            if exclude_product_ids:
-                allowed[[ctx.product_index[i] for i in exclude_product_ids if i in ctx.product_index]] = False
+            allowed[[ctx.product_index[i] for i in excluded if i in ctx.product_index]] = False
             s = np.array([ctx.scratch])
             c, p = F.candidate_pairs(ctx.data, ctx.state, s, allowed)
             rows = F.build_rows(ctx.data, ctx.state, c, p)
@@ -175,6 +178,8 @@ class Recommender:
         prod = ctx.products.iloc[top["p"].to_numpy()]
         items = [
             {"rank": i + 1, "product_id": int(r.id), "name": r.name, "category": names[ctx.data.cat_of_p[j]],
+                "description": None if pd.isna(r.description) else r.description,
+                "image_url": None if pd.isna(r.image_url) else r.image_url,
                 "unit_price": float(r.unit_price), "score": float(sc), "already_bought": bool(rep)}
             for i, (j, r, sc, rep) in enumerate(zip(top["p"], prod.itertuples(), top["score"], repeat))
         ]

@@ -1,5 +1,5 @@
 """
-Accès aux données : PostgreSQL ou fichiers CSV.
+Data access: PostgreSQL or CSV files.
 """
 
 import io
@@ -24,6 +24,8 @@ DATE_COLUMNS = {
     "reviews": ["created_at"],
     "deliveries": ["shipped_at", "promised_at", "delivered_at"],
     "transactions": ["paid_at"],
+    "carts": ["updated_at"],
+    "cart_items": ["added_at"],
     "calendar_days": ["day"],
 }
 
@@ -80,3 +82,18 @@ def load_table(name: str) -> pd.DataFrame:
 
 def load_tables(*names: str) -> dict[str, pd.DataFrame]:
     return {name: load_table(name) for name in names}
+
+
+def load_cart(client_id: int) -> list[int]:
+    """Product IDs in a client's current cart."""
+    if not use_database():
+        carts, items = load_table("carts"), load_table("cart_items")
+        ids = carts.loc[carts["client_id"] == client_id, "id"]
+        return items.loc[items["cart_id"].isin(ids), "product_id"].tolist()
+
+    with _connect() as conn, conn.cursor() as cur:
+        cur.execute(
+            "SELECT i.product_id FROM cart_items i JOIN carts c ON c.id = i.cart_id WHERE c.client_id = %s ORDER BY i.added_at",
+            (client_id,),
+        )
+        return [row[0] for row in cur.fetchall()]

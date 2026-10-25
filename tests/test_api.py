@@ -84,3 +84,24 @@ def test_profile_dropout_masks_only_what_it_says():
     half = F.mask_profile(data, 1.0, 0.5)
     share = np.isnan(half.income[data.consent]).mean()
     assert 0.35 < share < 0.65
+
+def test_cart_products_are_never_suggested(api, monkeypatch):
+    """Le panier enregistré en base et le panier envoyé par l'appelant sont exclus des suggestions."""
+    from stockio import db
+
+    carts, items = db.load_table("carts"), db.load_table("cart_items")
+    hit = None
+    monkeypatch.setattr(db, "load_cart", lambda client_id: [])  # sans le panier de la base
+    for client_id in carts["client_id"].head(60):
+        cart = set(items[items["cart_id"] == carts.loc[carts["client_id"] == client_id, "id"].iat[0]]["product_id"])
+        overlap = cart & set(product_ids(ask(api, client_id=int(client_id), k=50)))
+        if overlap:
+            hit = (int(client_id), overlap)
+            break
+    assert hit, "aucun client de test n'a un produit de son panier dans ses suggestions : le test ne prouve rien"
+    client_id, overlap = hit
+
+    assert not overlap & set(product_ids(ask(api, client_id=client_id, k=50, cart_product_ids=list(overlap))))  # panier envoyé
+    monkeypatch.undo()
+    cart_in_db = set(db.load_cart(client_id))
+    assert overlap <= cart_in_db and not cart_in_db & set(product_ids(ask(api, client_id=client_id, k=50)))  # panier en base
