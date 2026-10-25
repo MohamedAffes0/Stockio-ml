@@ -8,3 +8,9 @@ wheels/
 
 # Virtual environments
 .venv
+
+AGENTS.md
+CLAUDE.md
+
+/db
+/reports

@@ -1,0 +1,99 @@
+"""
+Data access: PostgreSQL or CSV files.
+"""
+
+import io
+import os
+import re
+
+import pandas as pd
+
+from stockio import config
+
+DB_URL_ENV = "DATABASE_URL"
+TIMEZONE = "Africa/Tunis"
+
+# Columns to read as dates when loading CSV files. The database already returns them as datetime64.
+DATE_COLUMNS = {
+    "users": ["created_at"],
+    "orders": ["ordered_at"],
+    "clients": ["birth_date"],
+    "products": ["created_at"],
+    "promotions": ["starts_at", "ends_at"],
+    "coupons": ["starts_at", "ends_at"],
+    "reviews": ["created_at"],
+    "deliveries": ["shipped_at", "promised_at", "delivered_at"],
+    "transactions": ["paid_at"],
+    "carts": ["updated_at"],
+    "cart_items": ["added_at"],
+    "calendar_days": ["day"],
+}
+
+
+def use_database() -> bool:
+    return bool(os.environ.get(DB_URL_ENV))
+
+def _connect():
+    """
+    Connect to the database.
+    """
+
+    import psycopg
+
+    return psycopg.connect(os.environ[DB_URL_ENV])
+
+
+def load_table(name: str) -> pd.DataFrame:
+    if not re.fullmatch(r"[a-z_]+", name):
+        raise ValueError(f"Nom de table invalide : {name!r}")
+    dates = DATE_COLUMNS.get(name, [])
+
+    if not use_database():
+        path = config.RAW_DIR / f"{name}.csv"
+        if not path.exists():
+            raise FileNotFoundError(
+                f"{path} introuvable. Générer les données avec "
+                "`uv run python db/generate_data.py` ou définir DATABASE_URL."
+            )
+        return pd.read_csv(path, parse_dates=dates)
+
+    with _connect() as conn, conn.cursor() as cur:
+        cur.execute(
+            "SELECT column_name, data_type FROM information_schema.columns "
+            "WHERE table_schema = 'public' AND table_name = %s ORDER BY ordinal_position",
+            (name,),
+        )
+        columns = cur.fetchall()
+        if not columns:
+            raise ValueError(f"Table introuvable dans la base : {name}")
+        # TIMESTAMPTZ -> timestamp with time zone
+        select = ", ".join(
+            f"\"{c}\" AT TIME ZONE '{TIMEZONE}' AS \"{c}\"" if t == "timestamp with time zone" else f'"{c}"'
+            for c, t in columns
+        )
+        buffer = io.BytesIO()
+        with cur.copy(f"COPY (SELECT {select} FROM {name}) TO STDOUT WITH (FORMAT csv, HEADER)") as copy:
+            for chunk in copy:
+                buffer.write(bytes(chunk))
+    buffer.seek(0)
+    # PostgreSQL writes booleans as 't' / 'f' in this format.
+    return pd.read_csv(buffer, parse_dates=dates, true_values=["t"], false_values=["f"])
+
+
+def load_tables(*names: str) -> dict[str, pd.DataFrame]:
+    return {name: load_table(name) for name in names}
+
+
+def load_cart(client_id: int) -> list[int]:
+    """Product IDs in a client's current cart."""
+    if not use_database():
+        carts, items = load_table("carts"), load_table("cart_items")
+        ids = carts.loc[carts["client_id"] == client_id, "id"]
+        return items.loc[items["cart_id"].isin(ids), "product_id"].tolist()
+
+    with _connect() as conn, conn.cursor() as cur:
+        cur.execute(
+            "SELECT i.product_id FROM cart_items i JOIN carts c ON c.id = i.cart_id WHERE c.client_id = %s ORDER BY i.added_at",
+            (client_id,),
+        )
+        return [row[0] for row in cur.fetchall()]
