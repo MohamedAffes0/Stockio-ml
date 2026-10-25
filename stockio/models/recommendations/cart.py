@@ -12,7 +12,7 @@ from stockio.features.recommendations import HORIZON, RecData, build_rows, candi
 from stockio.models.recommendations.train import score
 
 CART_WEIGHT = 8.0  # default weight of the cart against the personal score (the job stores the validated value)
-WEIGHT_GRID = (2, 4, 8, 16, 32)
+WEIGHT_GRID = (2, 4, 8, 16, 32, 64, 128, 256)  # the right scale depends on the model type
 RELATED_MIN_SIM = 0.015  # display only: below it, "bought with X" would be misleading (95th percentile of the non-zero similarities)
 CATEGORY_BONUS = 0.002  # small advantage for products of the cart categories (also breaks ties)
 

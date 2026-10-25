@@ -4,7 +4,7 @@ import pandas as pd
 
 from stockio.features.recommendations import HORIZON, RecData
 
-FIRST_CUTOFF = "2024-07-01"
+FIRST_CUTOFF = "2024-01-15"
 
 def month_cutoffs(data: RecData) -> list[int]:
     """Month starts whose 30-day window is entirely within the data."""

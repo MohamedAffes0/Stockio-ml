@@ -165,12 +165,14 @@ Un ensemble d'arbres de décision qui apprend, à partir de ces 57 variables, la
 
 | Variante | Apprend | Résultat sur la validation (août 2026) |
 |---|---|---|
-| `binary` (classifieur) | « achète / n'achète pas » | NDCG@10 **0,1712**, 83 arbres — **retenue** |
-| `lambdarank` | l'ordre des produits d'un client | NDCG@10 0,1706, 125 arbres |
+| `binary` (classifieur) | « achète / n'achète pas » | NDCG@10 0,1705, 102 arbres |
+| `lambdarank` | l'ordre des produits d'un client | NDCG@10 **0,1726**, 99 arbres — **retenue** |
+
+Les deux variantes sont très proches (écart de 0,002) : le choix peut basculer d'un entraînement à l'autre quand les données changent un peu. Les scores de `lambdarank` ne sont pas des probabilités : ils ne servent qu'à classer les produits d'un même client.
 
 Les valeurs vides (profil absent, produit jamais acheté…) sont gérées nativement par LightGBM : pas besoin de les remplir.
 
-Variables les plus influentes (part du gain) : `cp_cnt` 16 %, `cp_gap` 16 %, `p_pop_all` 13 %, `cp_rec` 9 %, `p_cat` 6 %, `cp_due` 5 %. Autrement dit : surtout l'historique du client et la popularité du produit.
+Variables les plus influentes (part du gain) : `cp_rec` 22 %, `cp_cnt` 14 %, `p_pop_all` 11 %, `p_cat` 7 %, `c_norders` 7 %, `cp_due` 5 %. Autrement dit : surtout l'historique du client (quand a-t-il acheté ce produit, combien de fois) et la popularité du produit.
 
 ## 6. Comment le modèle est entraîné
 
@@ -181,24 +183,33 @@ Le job `uv run python -m stockio.jobs.recommendations` enchaîne :
 
    | Jeu | Coupures | Rôle |
    |---|---|---|
-   | Entraînement | 49 coupures, une tous les 15 jours, du 2024-07-01 au 2026-06-21 | Apprendre |
+   | Entraînement | 60 coupures, une tous les 15 jours, du 2024-01-15 au 2026-06-18 | Apprendre |
    | Validation | 2026-08-01 | Régler le modèle (choix du type, arrêt anticipé) |
    | Test | 2026-09-01 | Mesure finale, **utilisée une seule fois** |
 
-   Avant le 2024-07-01, l'historique est trop court (`FIRST_CUTOFF`).
-3. **Fabrication des exemples** (`build_dataset`). Pour chaque coupure : état à `D`, achats réels de la fenêtre, candidats des clients **qui achètent** dans la fenêtre (un client sans achat n'a rien à retrouver), variables, étiquette. Résultat : ~2,4 millions d'exemples d'entraînement dont ~203 000 positifs ; 358 000 en validation.
+   Le départ (`FIRST_CUTOFF`) est le 2024-01-15 : première date avec un peu d'historique (14 jours). Un départ plus tardif (jusqu'au 2024-10-01) donne les mêmes scores sur la validation (NDCG@10 entre 0,170 et 0,172) : on garde donc toutes les données.
+3. **Fabrication des exemples** (`build_dataset`). Pour chaque coupure : état à `D`, achats réels de la fenêtre, candidats des clients **qui achètent** dans la fenêtre (un client sans achat n'a rien à retrouver), variables, étiquette. Résultat : ~2,8 millions d'exemples d'entraînement dont ~231 000 positifs ; 358 000 en validation.
 4. **Négatifs échantillonnés** : il y a environ cent fois plus de non-achats que d'achats. On garde **tous les positifs et 15 % des négatifs** (`NEG_FRACTION`). Conséquence : la perte logarithmique est faussée, d'où le critère suivant.
 5. **Entraînement avec arrêt anticipé** : 600 arbres au plus, arrêt si la validation ne progresse plus pendant 40 tours. Critère : la **précision moyenne** (`average_precision`), pas la perte logarithmique.
 6. **Effacement aléatoire du profil** (`PROFILE_DROPOUT = (0.5, 0.5)`) : la moitié des clients perd, en moyenne, la moitié de son profil et de ses intérêts. Le modèle apprend ainsi à bien classer quand l'API reçoit peu de paramètres.
 7. **Choix du type de modèle** sur le NDCG@10 de la validation.
 8. **Mesure sur le test** : modèle contre 5 baselines (section 11).
-9. **Modèle final** : réentraîné sur **toutes** les coupures dont la fenêtre est terminée (53, validation et test inclus), avec `nombre d'arbres retenu × 1,1 + 1` = 92 arbres. Ce n'est donc pas exactement le modèle mesuré, c'est l'usage habituel.
-10. **Robustesse** : mesure avec profil effacé, et mesure « nouveau client » (section 8).
+9. **Modèle final** : réentraîné sur **toutes** les coupures dont la fenêtre est terminée (65, validation et test inclus), avec `nombre d'arbres retenu × 1,1 + 1` = 110 arbres. Ce n'est donc pas exactement le modèle mesuré, c'est l'usage habituel.
+10. **Robustesse** : mesure avec profil effacé, et mesure « nouveau client » (section 8), avec le modèle d'**avant** la validation (le modèle final a déjà vu le mois de test).
 11. **Sauvegarde** : `models/recommendations-AAAAMMJJ.joblib`, `reports/recommendations_metrics.json`, 3 figures dans `reports/figures/`.
 
 Le fichier du modèle contient : le modèle LightGBM, le type retenu, la liste des 57 variables, la version et la date de fin des données (`trained_until`). L'API refuse un modèle dont la liste de variables diffère du code (il faut alors réentraîner).
 
 Tout est reproductible : graine `config.SEED = 42`.
+
+### Pourquoi la validation et le test sont les derniers mois (et pas un pourcentage tiré au hasard)
+
+Le modèle sert à **prédire l'avenir** : il est entraîné sur le passé et utilisé pour les 30 jours qui suivent. Le test doit reproduire cette situation, donc porter sur la période la plus récente, que le modèle n'a jamais vue.
+
+- Les dates ne sont pas écrites en dur : `split_cutoffs` prend les **deux derniers mois complets** des données (validation, puis test). Elles avancent avec les données. Cela représente environ **6 %** de la période, soit déjà « un petit pourcentage ».
+- Un tirage aléatoire (par ligne, par client ou par date) mélangerait le passé et l'avenir : les exemples de test auraient des voisins dans l'entraînement (mêmes clients, mêmes produits, fenêtres de 30 jours qui se chevauchent, même saison). La mesure serait trop optimiste et ne reflèterait pas l'usage réel.
+- **Mesure sur ces données** : entraîner avec toutes les autres coupures, y compris celles qui entourent le mois de test, donne un rappel@20 de 0,280 contre 0,274 pour la découpe temporelle (+0,006). L'écart est petit ici parce que les habitudes d'achat du jeu de données sont stables dans le temps ; sur des données réelles (nouveaux produits, tendances, promotions), il serait plus grand.
+- Une validation sur un seul mois est bruitée (les deux types de modèle se départagent à 0,002 près). Une piste d'amélioration : moyenner la validation sur plusieurs mois (validation « glissante »).
 
 ## 7. La liste finale
 
@@ -224,14 +235,14 @@ Le champ `already_bought` de la réponse permet à l'interface d'afficher deux s
 
 | Cas | Rappel@20 | NDCG@10 |
 |---|---|---|
-| Client avec historique, profil complet | 0,274 | 0,160 |
-| Idem, la moitié des variables de profil effacées | 0,273 | 0,161 |
+| Client avec historique, profil complet | 0,275 | 0,162 |
+| Idem, la moitié des variables de profil effacées | 0,274 | 0,160 |
 | Idem, aucun profil | 0,272 | 0,160 |
-| **Nouveau client** (1 468 acheteurs consentants dont on efface l'historique), avec profil | **0,175** | 0,078 |
-| Nouveau client, sans profil | 0,166 | 0,070 |
+| **Nouveau client** (1 468 acheteurs consentants dont on efface l'historique), avec profil | **0,172** | 0,078 |
+| Nouveau client, sans profil | 0,161 | 0,068 |
 | Popularité seule (même clients) | 0,156 | 0,070 |
 
-À retenir : pour un client qui a un historique, le profil change presque rien ; pour un nouveau client, le profil apporte +12 % de rappel par rapport à la popularité (+6 % sans profil). Sans l'effacement aléatoire à l'entraînement, le cas « nouveau client sans profil » donnait 0,158.
+À retenir : pour un client qui a un historique, le profil change presque rien ; pour un nouveau client, le profil apporte +10 % de rappel par rapport à la popularité (+3 % sans profil).
 
 ## 9. Suggestions liées au panier
 
@@ -261,12 +272,12 @@ On prend les vraies commandes du mois d'évaluation qui contiennent au moins 2 p
 |---|---|---|---|
 | Popularité | 0,050 | 0,090 | 0,043 |
 | Panier seul (co-achat) | 0,070 | 0,108 | 0,058 |
-| Score personnel M1 seul (sans panier) | 0,132 | 0,186 | 0,102 |
-| **Mélange (poids 8)** | **0,143** | **0,208** | **0,114** |
+| Score personnel M1 seul (sans panier) | 0,133 | 0,189 | 0,104 |
+| **Mélange (poids 32)** | **0,142** | **0,206** | **0,113** |
 
-*hit@10* : part des cas où le produit caché est dans les 10 premières suggestions. Le mélange gagne +12 % de hit@10 sur le score personnel seul.
+*hit@10* : part des cas où le produit caché est dans les 10 premières suggestions. Le mélange gagne +9 % de hit@10 sur le score personnel seul.
 
-**Choix du poids** (validation, août 2026, NDCG@10) : poids 2 → 0,118 ; 4 → 0,123 ; **8 → 0,124** ; 16 → 0,110 ; 32 → 0,092. Un poids trop fort fait perdre le côté personnel. La mesure du test n'est faite qu'une fois, avec le poids choisi.
+**Choix du poids** (validation, août 2026, NDCG@10) : poids 2 → 0,115 ; 4 → 0,115 ; 8 → 0,118 ; 16 → 0,121 ; **32 → 0,124** ; 64 → 0,115 ; 128 → 0,095 ; 256 → 0,079. Un poids trop fort fait perdre le côté personnel. La bonne valeur dépend de l'échelle des scores du modèle retenu (avec `binary`, des probabilités, le meilleur poids était 8) : le job la recherche à chaque entraînement. La mesure du test n'est faite qu'une fois, avec le poids choisi.
 
 ### Le champ `related_to_product_id`
 Pour chaque suggestion, le produit du panier avec lequel elle est le plus souvent achetée. Il vaut `null` quand le lien est faible (similarité inférieure à **0,015**, environ le 95e centile des similarités non nulles) : l'interface n'affiche « souvent acheté avec … » que lorsqu'il est renseigné. Ce seuil sert à l'affichage ; il ne change pas le classement.
@@ -411,7 +422,7 @@ Méthodes simples sans apprentissage, évaluées sur la **même** date, les **m�
 |---|---|---|---|
 | Popularité | 0,155 | 0,068 | 0,035 |
 | Rachat de l'historique (meilleure baseline) | 0,234 | 0,121 | 0,071 |
-| **Modèle** | **0,274 (+17 %)** | **0,161 (+33 %)** | **0,099 (+40 %)** |
+| **Modèle** | **0,275 (+18 %)** | **0,162 (+34 %)** | **0,098 (+39 %)** |
 
 Hit rate@20 : 61 %. Couverture : 40 % du catalogue.
 
@@ -419,20 +430,20 @@ Hit rate@20 : 61 %. Couverture : 40 % du catalogue.
 
 | Segment | Clients | Modèle | Meilleure baseline |
 |---|---|---|---|
-| Tous | 2 001 | **0,274** | 0,234 (rachat) |
-| Nouveaux clients (0 commande avant) | 20 | 0,212 | 0,139 |
-| 1 à 2 commandes | 176 | 0,196 | 0,185 (rachat) |
-| 3 commandes ou plus | 1 805 | 0,282 | 0,240 (rachat) |
-| Produits déjà achetés | 1 120 | 0,785 | 0,785 (rachat) |
-| **Produits nouveaux pour le client** | 1 835 | **0,092** | **0,120 (popularité)** |
+| Tous | 2 001 | **0,275** | 0,234 (rachat) |
+| Nouveaux clients (0 commande avant) | 20 | 0,187 | 0,139 |
+| 1 à 2 commandes | 176 | 0,188 | 0,185 (rachat) |
+| 3 commandes ou plus | 1 805 | 0,284 | 0,240 (rachat) |
+| Produits déjà achetés | 1 120 | 0,793 | 0,785 (rachat) |
+| **Produits nouveaux pour le client** | 1 835 | **0,090** | **0,120 (popularité)** |
 
 Le segment « nouveaux clients » ne compte que 20 clients : il n'est pas fiable (la mesure « nouveau client » de la section 8 est plus robuste).
 
 ### Contrôle de bon sens
 Les suggestions reflètent le profil des clients consentants :
-- beauté : 18 % des suggestions des femmes, 0,04 % de celles des hommes ;
-- santé : 2,3 % des suggestions des 45 ans et plus, 0,1 % des moins de 25 ans ;
-- boissons : 28 % pour les moins de 25 ans, 23 % pour les 45 ans et plus.
+- beauté : 16 % des suggestions des femmes, 0,1 % de celles des hommes ;
+- santé : 2,2 % des suggestions des 45 ans et plus, 0,04 % des moins de 25 ans ;
+- boissons : 30 % pour les moins de 25 ans, 22 % pour les 45 ans et plus.
 
 ### Les rapports
 - `reports/recommendations_metrics.json` : toutes les valeurs (validation, test, segments, importance, robustesse).
@@ -447,11 +458,11 @@ Les suggestions reflètent le profil des clients consentants :
 | `SVD_COMPONENTS` | 24 | `features/recommendations.py` | Finesse des goûts cachés |
 | `TOP_K` | 20 | `models/recommendations/ranking.py` | Taille de la liste |
 | `DISCOVERY_SLOTS` | 6 | `models/recommendations/ranking.py` | Places garanties aux produits nouveaux pour le client |
-| `WEIGHT_GRID` | 2 / 4 / 8 / 16 / 32 | `models/recommendations/cart.py` | Poids essayés pour le panier ; le job garde le meilleur sur la validation (aujourd'hui 8) |
+| `WEIGHT_GRID` | 2 / 4 / 8 / 16 / 32 / 64 / 128 / 256 | `models/recommendations/cart.py` | Poids essayés pour le panier ; le job garde le meilleur sur la validation (aujourd'hui 32) |
 | `CART_WEIGHT` | 8 | `models/recommendations/cart.py` | Poids par défaut si le modèle n'en contient pas |
 | `CATEGORY_BONUS` | 0,002 | `models/recommendations/cart.py` | Avantage léger aux catégories du panier |
 | `RELATED_MIN_SIM` | 0,015 | `models/recommendations/cart.py` | Seuil d'affichage de `related_to_product_id` |
-| `FIRST_CUTOFF` | 2024-07-01 | `models/recommendations/split.py` | Première coupure d'entraînement |
+| `FIRST_CUTOFF` | 2024-01-15 | `models/recommendations/split.py` | Première coupure d'entraînement |
 | `NEG_FRACTION` | 0,15 | `models/recommendations/dataset.py` | Part des négatifs gardée |
 | `PROFILE_DROPOUT` | (0,5 ; 0,5) | `models/recommendations/dataset.py` | Effacement du profil à l'entraînement |
 | `PARAMS` | voir ci-dessous | `models/recommendations/train.py` | Réglages LightGBM |

@@ -100,17 +100,18 @@ def main(argv: list[str] | None = None) -> None:
     final = R.fit(full, None, objective, n_estimators=int(chosen["n_trees"] * 1.1) + 1)
     log(f"modèle final : {len(full):,} exemples, {len(final_cuts)} coupures")
 
+    # Robustness measures use the model trained BEFORE the validation month (the final model has seen the test month).
     # Partial profile: same test clients, with part of the profile erased (including candidates).
     partial = {}
     for name, (p_client, p_field) in PARTIAL_SCENARIOS.items():
-        m = R.evaluate_partial_profile(data, sp["test"], final, p_client, p_field)
+        m = R.evaluate_partial_profile(data, sp["test"], chosen["model"], p_client, p_field)
         partial[name] = {k: m[k] for k in ("recall@20", "ndcg@10", "map@12")}
         log(f"profil partiel [{name}] : rappel@20 {m['recall@20']:.3f}, ndcg@10 {m['ndcg@10']:.3f}")
 
     # New client: consenting test buyers, without their history, with or without a profile.
     cold = {}
     for name, (p_client, p_field) in {"avec profil": (0.0, 0.0), "sans profil": (1.0, 1.0)}.items():
-        m = R.evaluate_partial_profile(data, sp["test"], final, p_client, p_field, cold_start=True)
+        m = R.evaluate_partial_profile(data, sp["test"], chosen["model"], p_client, p_field, cold_start=True)
         cold[name] = {k: m[k] for k in ("n_clients", "recall@20", "ndcg@10", "map@12")}
         cold["popularité"] = {k: m["popularity"][k] for k in ("n_clients", "recall@20", "ndcg@10", "map@12")}
         log(f"nouveau client [{name}] : rappel@20 {m['recall@20']:.3f}, ndcg@10 {m['ndcg@10']:.3f} | popularité {m['popularity']['recall@20']:.3f} / {m['popularity']['ndcg@10']:.3f}")
