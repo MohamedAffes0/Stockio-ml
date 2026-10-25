@@ -8,7 +8,7 @@
     "clients": 8000,
     "client_interests": 17213,
     "categories": 12,
-    "transporteurs": 40,
+    "carriers": 40,
     "products": 755,
     "promotions": 1325,
     "coupons": 4401,
@@ -16,6 +16,8 @@
     "order_items": 227983,
     "transactions": 90685,
     "deliveries": 86690,
-    "reviews": 21936
+    "reviews": 21936,
+    "carts": 480,
+    "cart_items": 1226
   }
 }

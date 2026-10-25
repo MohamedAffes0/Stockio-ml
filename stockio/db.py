@@ -10,7 +10,7 @@ import pandas as pd
 
 from stockio import config
 
-DB_URL_ENV = "postgres://postgres:2426@localhost:5432/stockio"
+DB_URL_ENV = "DATABASE_URL"
 TIMEZONE = "Africa/Tunis"
 
 # Columns to read as dates when loading CSV files. The database already returns them as datetime64.
