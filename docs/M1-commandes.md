@@ -140,6 +140,7 @@ Durée : environ 2 minutes. Le journal ressemble à ceci :
 [   39s] binary     validation : ndcg@10 0.171, rappel@20 0.296 (83 arbres)
 [   55s] lambdarank validation : ndcg@10 0.171, rappel@20 0.298 (125 arbres)
 [   57s] TEST (2026-09-01) : rappel@20 0.274 vs 0.234 (Rachat de l'historique) | ndcg@10 0.161 vs 0.121
+[   58s] PANIER (2026-09-01, 7,126 cas, poids 8) : hit@10 0.208 vs 0.186 (sans panier), 0.108 (panier seul), 0.090 (popularité)
 [   93s] modèle final : 2,650,472 exemples, 53 coupures
 ...
 [  100s] rapport : reports/recommendations_metrics.json
@@ -162,7 +163,7 @@ uv run python -m stockio.jobs.recommendations --model-version recommendations-es
 | Fichier | Contenu |
 |---|---|
 | `models/recommendations-AAAAMMJJ.joblib` | Le modèle (LightGBM), la liste des variables, la version, `trained_until` |
-| `reports/recommendations_metrics.json` | Toutes les métriques : validation, test, baselines, segments, robustesse, importance des variables |
+| `reports/recommendations_metrics.json` | Toutes les métriques : validation, test, baselines, segments, robustesse, importance des variables, suggestions de panier (poids choisi) |
 | `reports/figures/recommendations_comparison.png` | Le modèle contre les baselines |
 | `reports/figures/recommendations_segments.png` | Résultats par segment de clients |
 | `reports/figures/recommendations_importance.png` | Variables les plus influentes |
@@ -224,11 +225,17 @@ curl -s -X POST localhost:8000/recommendations -H 'content-type: application/jso
 curl -s -X POST localhost:8000/recommendations -H 'content-type: application/json' \
   -d '{"client_id": 45, "cart_product_ids": [102, 104, 230]}'
 
+# produits qui complètent le panier (le panier enregistré en base d'un client connu est ajouté)
+curl -s -X POST localhost:8000/recommendations/cart -H 'content-type: application/json' \
+  -d '{"cart_product_ids": [1], "k": 8}'
+curl -s -X POST localhost:8000/recommendations/cart -H 'content-type: application/json' \
+  -d '{"client_id": 45, "cart_product_ids": [1, 19], "k": 8}'
+
 # relire la base sans réentraîner
 curl -s -X POST localhost:8000/reload
 ```
 
-Pour une sortie lisible, ajoutez `| python3 -m json.tool`. Les paramètres acceptés sont décrits dans `M1-suggestions.md`, section 9.
+Pour une sortie lisible, ajoutez `| python3 -m json.tool`. Les paramètres acceptés sont décrits dans `M1-suggestions.md`, section 10.
 
 ## 6. Quand faire quoi
 
@@ -271,6 +278,6 @@ Les tests ont besoin du dataset (`data/raw/`) et d'un modèle dans `models/`. Si
 | `database "stockio" is being accessed by other users` | Des connexions sont ouvertes | `DROP DATABASE stockio WITH (FORCE)` ou fermer l'outil connecté |
 | L'API répond mais lit les CSV alors que vous voulez la base | `DATABASE_URL` absente de **ce** terminal | `echo $DATABASE_URL`, puis la définir (3.4) |
 | `Table introuvable dans la base : ...` | Schéma non chargé | `psql -d stockio -f db/schema.sql` |
-| Réponse **422** de l'API | Valeur refusée (sexe, gouvernorat, catégorie inconnue…) | Voir les valeurs acceptées dans `M1-suggestions.md`, section 9 |
+| Réponse **422** de l'API | Valeur refusée (sexe, gouvernorat, catégorie inconnue…) | Voir les valeurs acceptées dans `M1-suggestions.md`, section 10 |
 | `Address already in use` au lancement | Le port 8000 est occupé | `--port 8001`, ou arrêter l'ancien serveur |
 | Les suggestions ne changent pas après un achat | L'API n'a pas relu la base | `POST /reload` |

@@ -13,11 +13,12 @@ Documentation complète du modèle : à quoi il sert, comment il décide, quels 
 6. [Comment le modèle est entraîné](#6-comment-le-modèle-est-entraîné)
 7. [La liste finale](#7-la-liste-finale)
 8. [Consentement, profil partiel, nouveau client](#8-consentement-profil-partiel-nouveau-client)
-9. [L'API](#9-lapi)
-10. [Évaluation](#10-évaluation)
-11. [Tous les paramètres](#11-tous-les-paramètres)
-12. [Tests](#12-tests)
-13. [Où est le code](#13-où-est-le-code)
+9. [Suggestions liées au panier](#9-suggestions-liées-au-panier)
+10. [L'API](#10-lapi)
+11. [Évaluation](#11-évaluation)
+12. [Tous les paramètres](#12-tous-les-paramètres)
+13. [Tests](#13-tests)
+14. [Où est le code](#14-où-est-le-code)
 
 ---
 
@@ -59,7 +60,7 @@ Seuls le **calendrier** (Ramadan, Aïd, soldes…) et les **promotions planifié
 Une *fuite* est l'usage d'une information postérieure à `D` pour construire une variable ; le score serait alors faussement bon. Trois protections :
 1. L'état à la date `D` est calculé avec `events.iloc[: np.searchsorted(day, D)]` : les achats à partir de `D` sont coupés.
 2. Une coupure d'entraînement n'est utilisée que si sa fenêtre de 30 jours **se termine avant** le début de la validation.
-3. Les tests vérifient chacun de ces points (section 12).
+3. Les tests vérifient chacun de ces points (section 13).
 
 Le dossier `data/raw/ground_truth/`, s'il existe, n'est **jamais lu** par le modèle : il ne sert qu'à contrôler.
 
@@ -190,7 +191,7 @@ Le job `uv run python -m stockio.jobs.recommendations` enchaîne :
 5. **Entraînement avec arrêt anticipé** : 600 arbres au plus, arrêt si la validation ne progresse plus pendant 40 tours. Critère : la **précision moyenne** (`average_precision`), pas la perte logarithmique.
 6. **Effacement aléatoire du profil** (`PROFILE_DROPOUT = (0.5, 0.5)`) : la moitié des clients perd, en moyenne, la moitié de son profil et de ses intérêts. Le modèle apprend ainsi à bien classer quand l'API reçoit peu de paramètres.
 7. **Choix du type de modèle** sur le NDCG@10 de la validation.
-8. **Mesure sur le test** : modèle contre 5 baselines (section 10).
+8. **Mesure sur le test** : modèle contre 5 baselines (section 11).
 9. **Modèle final** : réentraîné sur **toutes** les coupures dont la fenêtre est terminée (53, validation et test inclus), avec `nombre d'arbres retenu × 1,1 + 1` = 92 arbres. Ce n'est donc pas exactement le modèle mesuré, c'est l'usage habituel.
 10. **Robustesse** : mesure avec profil effacé, et mesure « nouveau client » (section 8).
 11. **Sauvegarde** : `models/recommendations-AAAAMMJJ.joblib`, `reports/recommendations_metrics.json`, 3 figures dans `reports/figures/`.
@@ -232,7 +233,51 @@ Le champ `already_bought` de la réponse permet à l'interface d'afficher deux s
 
 À retenir : pour un client qui a un historique, le profil change presque rien ; pour un nouveau client, le profil apporte +12 % de rappel par rapport à la popularité (+6 % sans profil). Sans l'effacement aléatoire à l'entraînement, le cas « nouveau client sans profil » donnait 0,158.
 
-## 9. L'API
+## 9. Suggestions liées au panier
+
+Sur la page panier : « **complétez votre panier** ». À partir des produits déjà dans le panier, on propose ceux qui vont avec. Route : `POST /recommendations/cart` (section 10).
+
+### Principe
+Pour chaque produit `p`, le score est :
+
+```
+score(p) = score personnel M1(client, p)  +  POIDS × similarité de co-achat(panier, p)  +  petit bonus de catégorie
+```
+
+- **Score personnel** : la probabilité d'achat du modèle M1 pour ce client (section 5). Il est utile parce que le produit qui manque à un panier est souvent un produit que le client achète régulièrement. Pour un nouveau client ou un anonyme, il repose sur le profil et la popularité.
+- **Similarité de co-achat** : calculée à partir des commandes passées (couscous → harissa). C'est la similarité cosinus `co(i, j) / √(n_i × n_j)` entre deux produits, avec `co` le nombre de commandes qui contiennent les deux. Pour un panier de plusieurs produits, on **additionne** les similarités de chacun (les variantes « maximum » et « moyenne » donnent des résultats équivalents ou moins bons).
+- **Bonus de catégorie** (0,002 × popularité) : un très léger avantage aux produits des catégories du panier, qui sert aussi à départager les égalités.
+- Ne sont jamais proposés : les produits du panier, les produits inactifs ou en rupture, ceux de `exclude_product_ids`.
+
+**Aucun apprentissage supplémentaire.** La similarité est un calcul sur les commandes d'avant la date `D` (aucune fuite : un test le vérifie). Seul le **poids** est choisi par le job d'entraînement sur le mois de validation.
+
+### Pourquoi mélanger les deux scores
+Un test sur des commandes réelles a montré que le panier seul est insuffisant (voir le tableau ci-dessous) : il retrouve moins souvent le produit manquant que le seul score personnel. Mélangé au score personnel, il l'améliore nettement.
+
+### Comment c'est mesuré
+On prend les vraies commandes du mois d'évaluation qui contiennent au moins 2 produits. Pour chaque produit de la commande, on le **cache**, on utilise les autres comme « panier », et on regarde à quel rang la méthode le retrouve parmi tous les produits (hors panier). Cela donne 7 126 cas en septembre 2026 (test) et 7 375 en août 2026 (validation).
+
+| Méthode | hit@5 | hit@10 | NDCG@10 |
+|---|---|---|---|
+| Popularité | 0,050 | 0,090 | 0,043 |
+| Panier seul (co-achat) | 0,070 | 0,108 | 0,058 |
+| Score personnel M1 seul (sans panier) | 0,132 | 0,186 | 0,102 |
+| **Mélange (poids 8)** | **0,143** | **0,208** | **0,114** |
+
+*hit@10* : part des cas où le produit caché est dans les 10 premières suggestions. Le mélange gagne +12 % de hit@10 sur le score personnel seul.
+
+**Choix du poids** (validation, août 2026, NDCG@10) : poids 2 → 0,118 ; 4 → 0,123 ; **8 → 0,124** ; 16 → 0,110 ; 32 → 0,092. Un poids trop fort fait perdre le côté personnel. La mesure du test n'est faite qu'une fois, avec le poids choisi.
+
+### Le champ `related_to_product_id`
+Pour chaque suggestion, le produit du panier avec lequel elle est le plus souvent achetée. Il vaut `null` quand le lien est faible (similarité inférieure à **0,015**, environ le 95e centile des similarités non nulles) : l'interface n'affiche « souvent acheté avec … » que lorsqu'il est renseigné. Ce seuil sert à l'affichage ; il ne change pas le classement.
+
+### Limites
+- Le score est évalué sur le produit manquant d'une commande déjà passée ; on ne sait pas si le client aurait aimé la suggestion au moment du panier (pas de données de clics).
+- Les similarités de co-achat sont faibles en valeur absolue (0,01 à 0,03), parce que les commandes contiennent peu de produits et que les achats sont dispersés : le gain vient surtout du mélange avec le score personnel.
+- Les produits très populaires (eau, huile) sont proposés avec presque tous les paniers : le champ `related_to_product_id` les distingue des vrais liens.
+- Le panier saisi n'est pas enregistré par l'API (seul le panier stocké en base est lu).
+
+## 10. L'API
 
 Fichiers : `stockio/api/main.py` (requêtes et validation), `stockio/serving/recommender.py` (calcul). Documentation interactive : `http://localhost:8000/docs`.
 
@@ -240,9 +285,25 @@ Fichiers : `stockio/api/main.py` (requêtes et validation), `stockio/serving/rec
 
 | Route | Rôle |
 |---|---|
-| `POST /recommendations` | Les suggestions |
+| `POST /recommendations` | Les suggestions pour la page client |
+| `POST /recommendations/cart` | Les produits qui complètent le panier courant (section 9) |
 | `GET /health` | Version du modèle, fin des données d'entraînement, date de prédiction |
 | `POST /reload` | Relit la base (achats, stock, promotions, calendrier) sans réentraîner |
+
+### Le panier dans les deux routes
+
+| | `POST /recommendations` | `POST /recommendations/cart` |
+|---|---|---|
+| Rôle | Suggestions générales de la page client | « Complétez votre panier » |
+| Produits du panier | **Exclus** : jamais suggérés | **Exclus** : jamais suggérés |
+| Effet du panier sur le classement | Aucun | Il oriente la liste : on propose ce qui est souvent acheté avec ces produits (section 9) |
+| Panier vide | Suggestions normales | Liste vide, `mode: "empty_cart"` : à l'interface de masquer le bandeau |
+| Places de découverte | 6 produits jamais achetés par le client | Non : liste triée par score |
+| Champ propre à la route | `already_bought` | `already_bought`, `related_to_product_id`, `cart_product_ids` |
+
+Dans les deux routes, le panier pris en compte est **celui envoyé dans `cart_product_ids`** plus, pour un client connu, **celui enregistré en base** (lu à chaque appel : un produit ajouté au panier disparaît tout de suite des suggestions, sans `/reload`). Les produits en rupture, inactifs ou listés dans `exclude_product_ids` ne sont jamais proposés non plus.
+
+Utilisation conseillée côté interface : appeler `/recommendations` pour les blocs « Pour vous » (accueil, fiche produit…) et `/recommendations/cart` seulement sur la page panier ou après un ajout au panier.
 
 ### Paramètres de `POST /recommendations`
 Tous sont facultatifs.
@@ -288,6 +349,27 @@ Pour un **client connu**, son panier enregistré en base (`carts`, `cart_items`)
 | `score` | Score de classement. Il sert à comparer des produits entre eux, **ce n'est pas une probabilité calibrée** (les négatifs sont échantillonnés à l'entraînement). |
 | `already_bought` | Le client a déjà acheté ce produit |
 
+### `POST /recommendations/cart`
+Mêmes paramètres que `POST /recommendations` (le panier se passe dans `cart_product_ids` ; pour un client connu, son panier enregistré en base est ajouté). Un `k` de 6 à 10 convient pour un bandeau « complétez votre panier ».
+
+```json
+{
+  "mode": "history",
+  "client_id": 45,
+  "model_version": "recommendations-20261001",
+  "predicted_for": "2026-10-01",
+  "cart_product_ids": [1, 19],
+  "items": [
+    {"rank": 1, "product_id": 13, "name": "Harissa Carthage Select 1 kg", "category": "alimentaire",
+     "description": "...", "image_url": "https://...", "unit_price": 3.2, "score": 0.31,
+     "already_bought": false, "related_to_product_id": 1}
+  ]
+}
+```
+- `mode` : comme pour `/recommendations`, ou `empty_cart` quand le panier est vide (ou ne contient que des produits inconnus) : `items` est alors vide, c'est à l'interface de décider quoi afficher.
+- `cart_product_ids` : le panier réellement utilisé (celui de la requête plus celui de la base).
+- `related_to_product_id` : voir la section 9. Pas de places réservées à la découverte ici : la liste est triée par score.
+
 ### Fonctionnement interne
 - **Au démarrage** : l'API charge le modèle le plus récent de `models/` (ou le fichier `STOCKIO_MODEL`), lit les tables et calcule l'état à la date de prédiction pour tous les clients (quelques secondes).
 - **À chaque requête** (~10 ms) : une ligne de travail, le « client virtuel », est remplie avec l'historique du client connu (ou vide) et le profil reçu ; on génère ~190 candidats, on les note, on construit la liste. Pour un client connu, le résultat est **exactement** celui du calcul par lots (vérifié par un test).
@@ -302,7 +384,7 @@ Pour un **client connu**, son panier enregistré en base (`carts`, `cart_items`)
 | `STOCKIO_MODEL` | Chemin d'un fichier `.joblib` précis (sinon, le plus récent de `models/`) |
 | `STOCKIO_REFRESH_SECONDS` | Relecture automatique de la base toutes les N secondes (0 ou absent : seulement via `/reload`) |
 
-## 10. Évaluation
+## 11. Évaluation
 
 ### Les métriques (`stockio/metrics.py`)
 Calculées par client puis moyennées, **uniquement sur les clients qui ont acheté** dans la fenêtre.
@@ -356,7 +438,7 @@ Les suggestions reflètent le profil des clients consentants :
 - `reports/recommendations_metrics.json` : toutes les valeurs (validation, test, segments, importance, robustesse).
 - `reports/figures/` : `recommendations_comparison.png` (modèle contre baselines), `recommendations_segments.png` (par segment), `recommendations_importance.png` (variables les plus influentes).
 
-## 11. Tous les paramètres
+## 12. Tous les paramètres
 
 | Paramètre | Valeur | Où | Effet si on le change |
 |---|---|---|---|
@@ -365,6 +447,10 @@ Les suggestions reflètent le profil des clients consentants :
 | `SVD_COMPONENTS` | 24 | `features/recommendations.py` | Finesse des goûts cachés |
 | `TOP_K` | 20 | `models/recommendations/ranking.py` | Taille de la liste |
 | `DISCOVERY_SLOTS` | 6 | `models/recommendations/ranking.py` | Places garanties aux produits nouveaux pour le client |
+| `WEIGHT_GRID` | 2 / 4 / 8 / 16 / 32 | `models/recommendations/cart.py` | Poids essayés pour le panier ; le job garde le meilleur sur la validation (aujourd'hui 8) |
+| `CART_WEIGHT` | 8 | `models/recommendations/cart.py` | Poids par défaut si le modèle n'en contient pas |
+| `CATEGORY_BONUS` | 0,002 | `models/recommendations/cart.py` | Avantage léger aux catégories du panier |
+| `RELATED_MIN_SIM` | 0,015 | `models/recommendations/cart.py` | Seuil d'affichage de `related_to_product_id` |
 | `FIRST_CUTOFF` | 2024-07-01 | `models/recommendations/split.py` | Première coupure d'entraînement |
 | `NEG_FRACTION` | 0,15 | `models/recommendations/dataset.py` | Part des négatifs gardée |
 | `PROFILE_DROPOUT` | (0,5 ; 0,5) | `models/recommendations/dataset.py` | Effacement du profil à l'entraînement |
@@ -387,9 +473,9 @@ Réglages LightGBM (`PARAMS`) :
 
 Après tout changement de ces valeurs : **réentraîner** (`M1-commandes.md`) et **redémarrer l'API**.
 
-## 12. Tests
+## 13. Tests
 
-`uv run pytest` (≈ 3 secondes). Fichiers : `tests/test_recommendations.py`, `tests/test_api.py`.
+`uv run pytest` (≈ 3 secondes). Fichiers : `tests/test_recommendations.py`, `tests/test_cart.py`, `tests/test_api.py`.
 
 | Ce qui est vérifié | Test |
 |---|---|
@@ -407,8 +493,13 @@ Après tout changement de ces valeurs : **réentraîner** (`M1-commandes.md`) et
 | Valeurs invalides refusées (422) | `test_invalid_requests_are_rejected` |
 | L'effacement du profil efface bien ce qu'il doit | `test_profile_dropout_masks_only_what_it_says` |
 | Les produits du panier ne sont jamais suggérés | `test_cart_products_are_never_suggested` |
+| La similarité de co-achat n'utilise pas le futur | `test_similarity_does_not_use_the_future` |
+| Les cas d'évaluation cachent un produit d'une vraie commande | `test_cart_cases_hide_one_product_of_a_real_order` |
+| Un produit acheté avec le panier passe devant, même moins populaire | `test_cart_score_ranks_bought_together_first` |
+| Suggestions de panier : exclusions, lien, panier vide | `test_cart_suggestions` |
+| Le panier de la base est fusionné avec celui de la requête | `test_cart_suggestions_use_the_stored_cart` |
 
-## 13. Où est le code
+## 14. Où est le code
 
 ```
 stockio/
@@ -424,6 +515,7 @@ stockio/
 │   ├── dataset.py                     fabrication des exemples, effacement du profil
 │   ├── train.py                       LightGBM (classifieur ou lambdarank), PARAMS
 │   ├── ranking.py                     liste finale, places de découverte
+│   ├── cart.py                        suggestions liées au panier : score, évaluation, choix du poids
 │   ├── baselines.py                   5 baselines
 │   └── evaluation.py                  évaluation par segment, profil partiel, nouveau client
 ├── jobs/recommendations.py            l'entraînement de bout en bout et le rapport

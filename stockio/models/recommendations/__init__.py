@@ -14,6 +14,7 @@ the following month's purchases using only prior history:
 """
 
 from stockio.models.recommendations.baselines import BASELINES, baseline_recs  # noqa: F401
+from stockio.models.recommendations.cart import CART_WEIGHT, WEIGHT_GRID, best_weight, cart_score, evaluate_cart, personal_scores, related_to  # noqa: F401
 from stockio.models.recommendations.dataset import NEG_FRACTION, PROFILE_DROPOUT, build_dataset, prepare  # noqa: F401
 from stockio.models.recommendations.evaluation import evaluate_cutoff, evaluate_partial_profile  # noqa: F401
 from stockio.models.recommendations.ranking import DISCOVERY_SLOTS, TOP_K, recommend, top_list  # noqa: F401

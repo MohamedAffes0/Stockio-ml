@@ -84,6 +84,15 @@ def main(argv: list[str] | None = None) -> None:
     log(f"TEST ({test['cutoff']}) : rappel@20 {t['model']['tous']['recall@20']:.3f} vs {t[best_base]['tous']['recall@20']:.3f} "
         f"({R.BASELINES[best_base]}) | ndcg@10 {t['model']['tous']['ndcg@10']:.3f} vs {t[best_base]['tous']['ndcg@10']:.3f}")
 
+    # Suggestions linked to the cart: weight of the cart chosen on the validation month, measured once on the test month.
+    cart_valid = R.evaluate_cart(data, sp["valid"], chosen["model"])
+    cart_weight = R.best_weight(cart_valid)
+    cart_test = R.evaluate_cart(data, sp["test"], chosen["model"], (cart_weight,))
+    cm = cart_test["methods"]
+    log(f"PANIER ({cart_test['cutoff']}, {cart_test['n_cases']:,} cas, poids {cart_weight:g}) : hit@10 "
+        f"{cm[f'blend (weight {cart_weight:g})']['hit@10']:.3f} vs {cm['personal score alone']['hit@10']:.3f} (sans panier), "
+        f"{cm['cart alone']['hit@10']:.3f} (panier seul), {cm['popularity']['hit@10']:.3f} (popularité)")
+
     # Final model: all cutoffs whose window has ended (including validation and test).
     first = (pd.Timestamp(R.FIRST_CUTOFF) - data.start).days
     final_cuts = list(range(first, data.now_day - F.HORIZON + 1, 15))
@@ -110,7 +119,7 @@ def main(argv: list[str] | None = None) -> None:
 
     config.MODELS_DIR.mkdir(parents=True, exist_ok=True)
     model_path = config.MODELS_DIR / f"{version}.joblib"
-    joblib.dump({"model": final, "objective": objective, "features": F.FEATURES, "version": version,
+    joblib.dump({"model": final, "objective": objective, "features": F.FEATURES, "version": version, "cart_weight": cart_weight,
                     "trained_until": str(data.date(data.now_day - 1).date())}, model_path)
 
     figures = [plots.comparison(test), plots.segments(test), plots.importance(final)]
@@ -127,6 +136,7 @@ def main(argv: list[str] | None = None) -> None:
             **{k: t["model"]["tous"][k] / t[best_base]["tous"][k] - 1 for k in ("recall@20", "ndcg@10", "map@12")},
         },
         "feature_importance_top15": (gain / gain.sum()).sort_values(ascending=False).head(15).to_dict(),
+        "cart": {"weight": cart_weight, "validation": cart_valid, "test": cart_test},
         "partial_profile_on_test": partial,
         "cold_start_on_test": cold,
         "profile_effects_on_recommendations": profile_effects(data, top, data.now_day),

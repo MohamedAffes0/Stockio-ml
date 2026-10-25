@@ -105,6 +105,7 @@ class Recommender:
         if artifact["features"] != F.FEATURES:
             raise RuntimeError("Le modèle a été entraîné avec d'autres variables : le réentraîner.")
         self.model, self.version, self.trained_until = artifact["model"], artifact["version"], artifact["trained_until"]
+        self.cart_weight = artifact.get("cart_weight", R.CART_WEIGHT)  # weight of the cart in the "complete your cart" score
         self.lock = threading.Lock()
         self.ctx = build_context()
 
@@ -172,16 +173,51 @@ class Recommender:
             rows["score"] = R.score(self.model, rows)
             top = R.top_list(rows, k, n_new=min(R.DISCOVERY_SLOTS, k))
             repeat = (rows.set_index("p")["cp_cnt"] > 0).reindex(top["p"]).to_numpy()
-            names = np.array(ctx.data.cat_names)
             day = ctx.data.date(ctx.data.now_day)
 
-        prod = ctx.products.iloc[top["p"].to_numpy()]
-        items = [
-            {"rank": i + 1, "product_id": int(r.id), "name": r.name, "category": names[ctx.data.cat_of_p[j]],
-                "description": None if pd.isna(r.description) else r.description,
-                "image_url": None if pd.isna(r.image_url) else r.image_url,
-                "unit_price": float(r.unit_price), "score": float(sc), "already_bought": bool(rep)}
-            for i, (j, r, sc, rep) in enumerate(zip(top["p"], prod.itertuples(), top["score"], repeat))
-        ]
+        items = self._items(ctx, top["p"].to_numpy(), top["score"].to_numpy(), repeat)
         return {"mode": mode, "client_id": client_id if client_id in ctx.client_index else None, "model_version": self.version,
                 "predicted_for": str(day.date()), "items": items}
+
+    @staticmethod
+    def _items(ctx: Context, idx: np.ndarray, scores: np.ndarray, repeat: np.ndarray, related: np.ndarray | None = None) -> list[dict]:
+        """Response lines for the products `idx` (indices), in order."""
+        names = np.array(ctx.data.cat_names)
+        items = []
+        for i, (j, r, sc, rep) in enumerate(zip(idx, ctx.products.iloc[idx].itertuples(), scores, repeat)):
+            item = {"rank": i + 1, "product_id": int(r.id), "name": r.name, "category": names[ctx.data.cat_of_p[j]],
+                    "description": None if pd.isna(r.description) else r.description,
+                    "image_url": None if pd.isna(r.image_url) else r.image_url,
+                    "unit_price": float(r.unit_price), "score": float(sc), "already_bought": bool(rep)}
+            if related is not None:
+                item["related_to_product_id"] = None if related[i] < 0 else int(ctx.data.product_ids[related[i]])
+            items.append(item)
+        return items
+
+    def recommend_for_cart(self, client_id: int | None = None, profile: Profile | None = None, k: int = R.TOP_K,
+                            exclude_product_ids: list[int] | None = None, cart_product_ids: list[int] | None = None) -> dict:
+        """Products that complete the current cart: the request cart plus, for a known client, the cart stored in the database."""
+        profile = profile or Profile()
+        cart_ids = list(cart_product_ids or [])
+        if client_id in self.ctx.client_index:
+            cart_ids += db.load_cart(client_id)
+        with self.lock:
+            ctx = self.ctx
+            day = ctx.data.date(ctx.data.now_day)
+            cart = np.unique([ctx.product_index[i] for i in cart_ids if i in ctx.product_index]).astype(int)
+            head = {"client_id": client_id if client_id in ctx.client_index else None, "model_version": self.version,
+                    "predicted_for": str(day.date()), "cart_product_ids": [int(ctx.data.product_ids[j]) for j in cart]}
+            if len(cart) == 0:
+                return {"mode": "empty_cart", **head, "items": []}
+            mode = self._fill_scratch(ctx, client_id, profile)
+            allowed = ctx.allowed.copy()
+            allowed[[ctx.product_index[i] for i in (exclude_product_ids or []) if i in ctx.product_index]] = False
+            allowed[cart] = False
+            personal = R.personal_scores(ctx.data, ctx.state, self.model, np.array([ctx.scratch]), allowed)[0]
+            scores = np.where(allowed, R.cart_score(personal, ctx.data, ctx.state, cart, self.cart_weight), -np.inf)
+            top = np.argsort(-scores, kind="stable")[:k]
+            top = top[np.isfinite(scores[top])]
+            related = R.related_to(ctx.state, cart, top)
+            repeat = ctx.state.cnt[ctx.scratch, top] > 0
+            items = self._items(ctx, top, scores[top], repeat, related)
+        return {"mode": mode, **head, "items": items}

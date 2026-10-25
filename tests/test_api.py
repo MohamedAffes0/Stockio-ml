@@ -105,3 +105,24 @@ def test_cart_products_are_never_suggested(api, monkeypatch):
     monkeypatch.undo()
     cart_in_db = set(db.load_cart(client_id))
     assert overlap <= cart_in_db and not cart_in_db & set(product_ids(ask(api, client_id=client_id, k=50)))  # panier en base
+
+
+def test_cart_suggestions(api):
+    cart = [1]  # couscous : les harissas s'achètent avec
+    resp = api.post("/recommendations/cart", json={"cart_product_ids": cart, "k": 15}).json()
+    ids = product_ids(resp)
+    assert resp["cart_product_ids"] == cart and len(ids) == 15 and not set(cart) & set(ids)
+    related = [i["related_to_product_id"] for i in resp["items"]]
+    assert set(related) <= {None, 1} and any(r == 1 for r in related), "au moins un produit doit être lié au panier"
+    assert api.post("/recommendations/cart", json={"cart_product_ids": [10**9]}).json()["mode"] == "empty_cart"
+    empty = api.post("/recommendations/cart", json={}).json()
+    assert empty["mode"] == "empty_cart" and empty["items"] == []
+
+
+def test_cart_suggestions_use_the_stored_cart(api, monkeypatch):
+    from stockio import db
+
+    monkeypatch.setattr(db, "load_cart", lambda client_id: [95, 102])
+    resp = api.post("/recommendations/cart", json={"client_id": 69, "cart_product_ids": [1], "k": 30}).json()
+    assert resp["cart_product_ids"] == [1, 95, 102]
+    assert not {1, 95, 102} & set(product_ids(resp))

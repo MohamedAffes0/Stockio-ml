@@ -57,6 +57,19 @@ class RecommendationResponse(BaseModel):
     predicted_for: str
     items: list[Item]
 
+class CartItem(Item):
+    related_to_product_id: int | None = Field(description="Cart product this one is often bought with (null if the link is weak): display 'often bought with ...' only when set.")
+
+
+class CartResponse(BaseModel):
+    mode: Literal["history", "profile", "anonymous", "empty_cart"] = Field(description="'empty_cart': no product in the cart, nothing to suggest.")
+    client_id: int | None
+    model_version: str
+    predicted_for: str
+    cart_product_ids: list[int] = Field(description="Cart used: the one sent plus, for a known client, the one stored in the database.")
+    items: list[CartItem]
+
+
 def _refresh_loop(rec: Recommender, seconds: float, stop: threading.Event) -> None:
     while not stop.wait(seconds):
         rec.reload()
@@ -90,6 +103,18 @@ def recommendations(req: RecommendationRequest) -> dict:
     profile = Profile(sex=req.sex, age=req.age, occupation=req.occupation, education=req.education, income=req.income,
                         household_size=req.household_size, governorate=req.governorate, interests=req.interests)
     return rec.recommend(req.client_id, profile, req.k, req.exclude_product_ids, req.cart_product_ids)
+
+
+@app.post("/recommendations/cart", response_model=CartResponse)
+def cart_recommendations(req: RecommendationRequest) -> dict:
+    """Products that go with the current cart (cart_product_ids and, for a known client, the cart stored in the database)."""
+    rec: Recommender = app.state.recommender
+    unknown = [c for c in req.interests or [] if c not in rec.ctx.cat_index]
+    if unknown:
+        raise HTTPException(422, f"Catégories inconnues : {unknown}")
+    profile = Profile(sex=req.sex, age=req.age, occupation=req.occupation, education=req.education, income=req.income,
+                        household_size=req.household_size, governorate=req.governorate, interests=req.interests)
+    return rec.recommend_for_cart(req.client_id, profile, req.k, req.exclude_product_ids, req.cart_product_ids)
 
 
 @app.post("/reload")

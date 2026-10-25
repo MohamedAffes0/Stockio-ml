@@ -269,7 +269,7 @@ def cutoff_state(data: RecData, D: int) -> SimpleNamespace:
     win = slice(D, D + HORIZON)
     calendar = window_features(data.cal, D, HORIZON)
     return SimpleNamespace(
-        D=D, cnt=cnt, svd=svd_score, cat_rec=cat_rec, cat_cnt90=cat_cnt90, rec=rec, gap=gap, due=due, rep_score=rep_score, coscore=coscore, pop7=pop[7], pop30=pop[30],
+        D=D, cnt=cnt, svd=svd_score, cat_rec=cat_rec, cat_cnt90=cat_cnt90, rec=rec, gap=gap, due=due, rep_score=rep_score, coscore=coscore, sim=S.astype(np.float32), pop7=pop[7], pop30=pop[30],
         pop90=pop[90], pop180=pop[180], pop_all=pop_all, pop_long=pop_long, trend=trend, ly_cnt=ly_cnt, ly_lift=ly_lift, n_orders=orders_by_client,
         c_rec=(D - last_order).astype(np.float32), basket=basket, client_logp=client_logp, cat_cnt=cat_cnt,
         cat_share=cat_share, aff=aff, p_female=p_female, p_age=p_age, p_inc=p_inc, p_hh=p_hh, p_nbuyers=p_nbuyers,
