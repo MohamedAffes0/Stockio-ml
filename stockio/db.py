@@ -29,7 +29,6 @@ DATE_COLUMNS = {
     "calendar_days": ["day"],
 }
 
-
 def use_database() -> bool:
     return bool(os.environ.get(DB_URL_ENV))
 
@@ -41,7 +40,6 @@ def _connect():
     import psycopg
 
     return psycopg.connect(os.environ[DB_URL_ENV])
-
 
 def load_table(name: str) -> pd.DataFrame:
     if not re.fullmatch(r"[a-z_]+", name):
@@ -79,10 +77,8 @@ def load_table(name: str) -> pd.DataFrame:
     # PostgreSQL writes booleans as 't' / 'f' in this format.
     return pd.read_csv(buffer, parse_dates=dates, true_values=["t"], false_values=["f"])
 
-
 def load_tables(*names: str) -> dict[str, pd.DataFrame]:
     return {name: load_table(name) for name in names}
-
 
 def load_cart(client_id: int) -> list[int]:
     """Product IDs in a client's current cart."""
@@ -97,3 +93,21 @@ def load_cart(client_id: int) -> list[int]:
             (client_id,),
         )
         return [row[0] for row in cur.fetchall()]
+
+def write_demand_forecasts(forecasts: pd.DataFrame) -> int:
+    """
+    Write the forecasts into `demand_forecasts`, in one transaction. Idempotent: the forecasts of the days
+    being rewritten are replaced, so running the job twice creates no duplicates. Past days are kept (history).
+    """
+    if not use_database():
+        raise RuntimeError(f"{DB_URL_ENV} n'est pas défini : rien à écrire.")
+    rows = [(int(r.product_id), r.target_date.date(), float(r.predicted_qty), r.model_version) for r in forecasts.itertuples()]
+    with _connect() as conn, conn.cursor() as cur:  # the `with` commits, or rolls back on error
+        cur.execute("DELETE FROM demand_forecasts WHERE target_date >= %s", (forecasts["target_date"].min().date(),))
+        cur.executemany(
+            "INSERT INTO demand_forecasts (product_id, target_date, predicted_qty, model_version) VALUES (%s, %s, %s, %s) "
+            "ON CONFLICT (product_id, target_date) DO UPDATE SET predicted_qty = EXCLUDED.predicted_qty, "
+            "model_version = EXCLUDED.model_version, generated_at = now()",
+            rows,
+        )
+    return len(rows)
