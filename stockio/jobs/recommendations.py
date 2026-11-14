@@ -104,14 +104,14 @@ def main(argv: list[str] | None = None) -> None:
     # Partial profile: same test clients, with part of the profile erased (including candidates).
     partial = {}
     for name, (p_client, p_field) in PARTIAL_SCENARIOS.items():
-        m = R.evaluate_partial_profile(data, sp["test"], chosen["model"], p_client, p_field)
+        m = R.evaluate_partial_profile(data, splits["test"], chosen["model"], p_client, p_field)
         partial[name] = {k: m[k] for k in ("recall@20", "ndcg@10", "map@12")}
         log(f"profil partiel [{name}] : rappel@20 {m['recall@20']:.3f}, ndcg@10 {m['ndcg@10']:.3f}")
 
     # New client: consenting test buyers, without their history, with or without a profile.
     cold = {}
     for name, (p_client, p_field) in {"avec profil": (0.0, 0.0), "sans profil": (1.0, 1.0)}.items():
-        m = R.evaluate_partial_profile(data, sp["test"], chosen["model"], p_client, p_field, cold_start=True)
+        m = R.evaluate_partial_profile(data, splits["test"], chosen["model"], p_client, p_field, cold_start=True)
         cold[name] = {k: m[k] for k in ("n_clients", "recall@20", "ndcg@10", "map@12")}
         cold["popularité"] = {k: m["popularity"][k] for k in ("n_clients", "recall@20", "ndcg@10", "map@12")}
         log(f"nouveau client [{name}] : rappel@20 {m['recall@20']:.3f}, ndcg@10 {m['ndcg@10']:.3f} | popularité {m['popularity']['recall@20']:.3f} / {m['popularity']['ndcg@10']:.3f}")
@@ -128,7 +128,7 @@ def main(argv: list[str] | None = None) -> None:
     report = {
         "model_version": version, "objective": objective, "predicted_on": str(data.date(data.now_day).date()),
         "horizon_days": F.HORIZON, "top_k": R.TOP_K,
-        "split": {"train_cutoffs": len(sp["train"]), "valid": str(data.date(sp["valid"]).date()), "test": str(data.date(sp["test"]).date())},
+        "split": {"train_cutoffs": len(splits["train"]), "valid": str(data.date(splits["valid"]).date()), "test": str(data.date(splits["test"]).date())},
         "params": {**R.PARAMS, "n_estimators_validation": chosen["n_trees"]},
         "validation": {o: {k: v for k, v in d.items() if k != "model"} for o, d in tried.items()},
         "test": test,
