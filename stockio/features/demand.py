@@ -81,58 +81,73 @@ def origins(data: DemandData, step: int = 7) -> np.ndarray:
 
 def build_rows(data: DemandData, D: int, with_target: bool = True, promo_override: float | None = None) -> pd.DataFrame:
     """One row per (product, target day) for the origin D. `promo_override`: force the discount of the target days."""
-    u, n_p = data.units, data.units.shape[1]
-    hist = u[:D]
-    hf = {f"h_mean{w}": hist[-w:].mean(0) for w in WINDOWS}
+    units, n_products = data.units, data.units.shape[1]
+    hist = units[:D]
+    hist_feats = {f"h_mean{w}": hist[-w:].mean(0) for w in WINDOWS}
     # same period last year: mean over the forecast window, and its ratio to the 28 days that preceded it
-    a = D - 364
-    if a >= 28:
-        win = hist[a: a + data.horizon].mean(0)
-        hf["h_ly_window"] = win
-        hf["h_ly_ratio"] = (win + 0.05) / (hist[a - 28: a].mean(0) + 0.05)
+    ly_anchor = D - 364
+    if ly_anchor >= 28:
+        last_year_win = hist[ly_anchor: ly_anchor + data.horizon].mean(0)
+        hist_feats["h_ly_window"] = last_year_win
+        hist_feats["h_ly_ratio"] = (last_year_win + 0.05) / (hist[ly_anchor - 28: ly_anchor].mean(0) + 0.05)
     else:
-        hf["h_ly_window"] = hf["h_ly_ratio"] = np.full(n_p, np.nan, np.float32)
-    hf["h_zero28"] = (hist[-28:] == 0).mean(0)
+        hist_feats["h_ly_window"] = hist_feats["h_ly_ratio"] = np.full(n_products, np.nan, np.float32)
+    hist_feats["h_zero28"] = (hist[-28:] == 0).mean(0)
     sold = hist > 0
     # days since the last sale (capped at 365)
-    idx = np.where(sold, np.arange(D)[:, None], -1).max(0)
-    hf["h_since_sale"] = np.minimum(np.where(idx < 0, 365, D - idx), 365).astype(np.float32)
-    hf["h_promo28"] = data.promo[max(D - 28, 0):D].mean(0)
-    hf["h_age"] = np.minimum(D - data.created_day, 3 * 365).astype(np.float32)
+    last_sale_idx = np.where(sold, np.arange(D)[:, None], -1).max(0)
+    hist_feats["h_since_sale"] = np.minimum(np.where(last_sale_idx < 0, 365, D - last_sale_idx), 365).astype(np.float32)
+    hist_feats["h_promo28"] = data.promo[max(D - 28, 0):D].mean(0)
+    hist_feats["h_age"] = np.minimum(D - data.created_day, 3 * 365).astype(np.float32)
 
-    H = data.horizon
-    h = np.arange(H)
-    t = D + h  # target days
-    n = H * n_p
-    row = {k: np.tile(v, H) for k, v in hf.items()}  # layout: horizon-major, product-minor
-    dow = (data.start + pd.to_timedelta(t, unit="D")).dayofweek.to_numpy()
-    # mean of the same weekday over the last 8 weeks: the target weekday's last occurrences before D
-    last_same = t - 7 * (h // 7 + 1)
-    row["h_dow8"] = np.concatenate([
-        np.mean([u[ld - 7 * k] for k in range(8) if ld - 7 * k >= 0], axis=0) for ld in last_same])
-    ly = [t_ - 364 for t_ in t]
-    row["h_last_year"] = np.concatenate([
-        u[max(a - 3, 0): a + 4].mean(0) if a >= 3 and a + 4 <= D else np.full(n_p, np.nan, np.float32) for a in ly])
+    horizon = data.horizon
+    day_offset = np.arange(horizon)
+    target_days = D + day_offset
+    n_rows = horizon * n_products
+    row = {k: np.tile(v, horizon) for k, v in hist_feats.items()}  # layout: horizon-major, product-minor
+    dow = (data.start + pd.to_timedelta(target_days, unit="D")).day_of_week.to_numpy()
+    # mean of the same weekday over the last 8 weeks — vectorised: build (horizon, 8) index matrix, gather, nanmean.
+    last_same = target_days - 7 * (day_offset // 7 + 1)
+    dow_idx = last_same[:, None] - 7 * np.arange(8)  # (horizon, 8)
+    valid_dow = dow_idx >= 0
+    gathered_dow = units[np.where(valid_dow, dow_idx, 0)].astype(np.float32)  # (horizon, 8, n_products)
+    gathered_dow[~valid_dow] = np.nan
+    row["h_dow8"] = np.nanmean(gathered_dow, axis=1).ravel()
+
+    # same period last year: mean over a ±3-day window — vectorised.
+    last_year_days = target_days - 364  # (horizon,)
+    valid_ly = (last_year_days >= 3) & (last_year_days + 4 <= D)  # window fully observed before D
+    ly_idx = last_year_days[:, None] + np.arange(-3, 4)  # (horizon, 7)
+    gathered_ly = units[np.clip(ly_idx, 0, len(units) - 1)].astype(np.float32)  # (horizon, 7, n_products)
+    mean_ly = gathered_ly.mean(axis=1)  # (horizon, n_products)
+    mean_ly[~valid_ly] = np.nan
+    row["h_last_year"] = mean_ly.ravel()
     cal = data.cal
-    day_feats = {"t_h": h, "t_dow": dow, "t_month": cal.month[t], "t_ram": cal.ram[t], "t_eid": cal.eid[t], "t_eid_days": cal.eid_days[t],
-                    "t_school": cal.school[t], "t_summer": cal.summer[t], "t_sales": cal.sales[t], "t_bf": cal.bf[t], "t_holiday": data.holiday[t]}
+    day_feats = {
+        "t_h": day_offset, "t_dow": dow,
+        "t_month": cal.month[target_days], "t_ram": cal.ram[target_days],
+        "t_eid": cal.eid[target_days], "t_eid_days": cal.eid_days[target_days],
+        "t_school": cal.school[target_days], "t_summer": cal.summer[target_days],
+        "t_sales": cal.sales[target_days], "t_bf": cal.bf[target_days],
+        "t_holiday": data.holiday[target_days],
+    }
     for k, v in day_feats.items():
-        row[k] = np.repeat(np.asarray(v, np.float32), n_p)
-    promo = data.promo[t] if promo_override is None else np.full((H, n_p), promo_override, np.float32)
+        row[k] = np.repeat(np.asarray(v, np.float32), n_products)
+    promo = data.promo[target_days] if promo_override is None else np.full((horizon, n_products), promo_override, np.float32)
     row["t_promo"] = promo.ravel()
-    # promotion in the 7 days that follow: customers sometimes wait for it
-    nxt = np.stack([data.promo[x + 1: x + 8].mean(0) for x in t]) if promo_override is None else promo
+    # promotion in the 7 days that follow: customers sometimes wait for it — vectorised.
+    nxt = data.promo[target_days[:, None] + np.arange(1, 8)].mean(axis=1) if promo_override is None else promo  # (horizon, n_products)
     row["t_promo_next7"] = nxt.ravel()
-    row["p_price"] = np.tile(data.price, H)
-    row["p_cat"] = np.tile(data.cat_of_p, H)
-    row["p_perishable"] = np.tile(data.perishable, H)
+    row["p_price"] = np.tile(data.price, horizon)
+    row["p_cat"] = np.tile(data.cat_of_p, horizon)
+    row["p_perishable"] = np.tile(data.perishable, horizon)
 
     df = pd.DataFrame(row)[FEATURES].astype(np.float32)
-    df.insert(0, "p", np.tile(np.arange(n_p), H))
-    df.insert(1, "day", np.repeat(t, n_p))
+    df.insert(0, "p", np.tile(np.arange(n_products), horizon))
+    df.insert(1, "day", np.repeat(target_days, n_products))
     df.insert(2, "origin", D)
     if with_target:
-        assert D + H <= data.n_days, "target days not observed yet"
-        df["y"] = u[t].ravel()
-    assert len(df) == n
+        assert D + horizon <= data.n_days, "target days not observed yet"
+        df["y"] = units[target_days].ravel()
+    assert len(df) == n_rows
     return df
