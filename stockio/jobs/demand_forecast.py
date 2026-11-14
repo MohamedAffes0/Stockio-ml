@@ -61,32 +61,35 @@ def main(argv: list[str] | None = None) -> None:
         ap.error(f"{total} jours à prévoir depuis la fin des données ({data_end.date()}) : maximum {F.MAX_HORIZON}")
     data.horizon = total
     version = args.model_version or f"demand-{first:%Y%m%d}-{days}j"
-    sp = M.split_origins(data)
+    splits = M.split_origins(data)
     log(f"{data.units.shape[1]} produits, {data.n_days} jours, {int(data.units.sum()):,} unités | version {version}")
-    log(f"origines hebdomadaires : {len(sp['train'])} entraînement, {len(sp['valid'])} validation, {len(sp['test'])} test | horizon {total} jours depuis la fin des données ({data_end.date()}), prévision écrite du {first.date()} au {last.date()}")
+    log(f"origines hebdomadaires : {len(splits['train'])} entraînement, {len(splits['valid'])} validation, {len(splits['test'])} test | horizon {total} jours depuis la fin des données ({data_end.date()}), prévision écrite du {first.date()} au {last.date()}")
 
-    train, valid = M.build_dataset(data, sp["train"]), M.build_dataset(data, sp["valid"])
+    train, valid = M.build_dataset(data, splits["train"]), M.build_dataset(data, splits["valid"])
     model = M.fit(train, valid)
     n_trees = M.best_iteration(model)
     log(f"entraînement : {len(train):,} lignes, {n_trees} arbres")
 
     stockouts = pd.read_csv(config.RAW_DIR / "ground_truth" / "stockout_episodes.csv", parse_dates=["start", "end"])  # evaluation only
-    test = M.evaluate(data, model, sp["test"], stockouts)
+    test = M.evaluate(data, model, splits["test"], stockouts)
     frame = test.pop("_frame")
-    o, p28 = test["overall"], test["total_per_product"]
-    best = min(M.BASELINES, key=lambda k: p28[k]["wape"])
-    log(f"TEST total par produit sur {total} jours (depuis la fin des données) : WAPE {p28['model']['wape']:.3f} vs {p28[best]['wape']:.3f} ({best}) | biais {p28['model']['bias']:+.1%}")
-    log(f"TEST par jour : WAPE {o['model']['wape']:.3f} vs {min(v['wape'] for k, v in o.items() if k != 'model'):.3f} (bruit de Poisson élevé sur les petits comptes)")
+    overall = test["overall"]
+    per_product = test["total_per_product"]
+    best_baseline = min(M.BASELINES, key=lambda k: per_product[k]["wape"])
+    log(f"TEST total par produit sur {total} jours (depuis la fin des données) : WAPE {per_product['model']['wape']:.3f} vs {per_product[best_baseline]['wape']:.3f} ({best_baseline}) | biais {per_product['model']['bias']:+.1%}")
+    by_level = test["total_by_level"]
+    log("TEST même total à trois niveaux (modèle vs " + best_baseline + ") : " + ", ".join(f"{k} {v['model']['wape']:.1%} vs {v[best_baseline]['wape']:.1%}" for k, v in by_level.items()))
+    log(f"TEST par jour : WAPE {overall['model']['wape']:.3f} vs {min(v['wape'] for k, v in overall.items() if k != 'model'):.3f} (bruit de Poisson élevé sur les petits comptes)")
 
-    promo = M.discount_test(data, model, int(sp["test"][-1]))
+    promo = M.discount_test(data, model, int(splits["test"][-1]))
     log(f"remise de {promo['discount_percent']:.0f} % : ventes prévues x{promo['ratio_total']:.2f} (attendu 1,5 à 1,9)")
 
     # Final model: all origins whose forecast days have been observed (including validation and test).
-    full = M.build_dataset(data, F.origins(data))
-    final = M.fit(full, None, n_estimators=int(n_trees * 1.1) + 1)
+    full_train = M.build_dataset(data, F.origins(data))
+    final = M.fit(full_train, None, n_estimators=int(n_trees * 1.1) + 1)
     forecast = M.forecast(data, final, version)
     forecast = forecast[forecast["target_date"] >= first].reset_index(drop=True)  # drop the days before today
-    log(f"modèle final : {len(full):,} lignes ; prévision du {forecast['target_date'].min().date()} au {forecast['target_date'].max().date()}")
+    log(f"modèle final : {len(full_train):,} lignes ; prévision du {forecast['target_date'].min().date()} au {forecast['target_date'].max().date()}")
 
     config.MODELS_DIR.mkdir(parents=True, exist_ok=True)
     model_path = config.MODELS_DIR / f"{version}.joblib"
@@ -107,11 +110,11 @@ def main(argv: list[str] | None = None) -> None:
         "model_version": version, "data_end": str((data_end - pd.Timedelta(days=1)).date()), "forecast_from": str(first.date()), "forecast_to": str(last.date()),
         "horizon_days": days, "horizon_from_data_end": total,
         "demand_definition": "unités des lignes de commandes non annulées (les commandes retournées comptent comme vendues)",
-        "split": {k: [str(data.date(int(v[0])).date()), str(data.date(int(v[-1])).date())] for k, v in sp.items()},
+        "split": {k: [str(data.date(int(v[0])).date()), str(data.date(int(v[-1])).date())] for k, v in splits.items()},
         "params": {**M.PARAMS, "n_estimators_validation": n_trees},
         "test": test, "discount_test": promo,
         "feature_importance_top15": (gain / gain.sum()).sort_values(ascending=False).head(15).to_dict(),
-        "figure": plots.total_forecast(frame, data, p28["model"]["wape"], p28[best]["wape"]),
+        "figure": plots.total_forecast(frame, data, test["total_by_level"], best_baseline),
         "model_file": str(model_path), "rows_written_to_db": written,
     }
     config.REPORTS_DIR.mkdir(parents=True, exist_ok=True)

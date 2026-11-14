@@ -10,7 +10,7 @@ from stockio import config
 from stockio.features import demand as F
 
 # Poisson loss: the target is a count with many zeros (79% of product-days have no sale).
-PARAMS = dict(objective="poisson", n_estimators=1500, learning_rate=0.03, num_leaves=63, min_child_samples=200,
+PARAMS = dict(objective="poisson", n_estimators=6000, learning_rate=0.015, num_leaves=63, min_child_samples=200,
                 subsample=0.8, subsample_freq=1, colsample_bytree=0.8, reg_lambda=5.0, random_state=config.SEED, n_jobs=-1, verbose=-1)
 
 BASELINES = {
@@ -88,19 +88,38 @@ def evaluate(data: F.DemandData, model, origins, stockouts: pd.DataFrame | None 
     # Per product over the horizon (what stock decisions need): total sold vs total forecast for each origin.
     per_prod = df.groupby(["origin", "p"])[["y", *methods]].sum()
     out["total_per_product"] = {m: scores(per_prod["y"].to_numpy(), per_prod[m].to_numpy()) for m in methods}
+    # Same total over the horizon, at three levels: the error shrinks when sales are added up (random noise averages out).
+    key = df["origin"].to_numpy() * 10_000
+    levels = {"produit": key + df["p"].to_numpy(), "categorie": key + data.cat_of_p[df["p"].to_numpy()], "magasin": key}
+    out["total_by_level"] = {}
+    for name, k in levels.items():
+        agg = df.assign(k=k).groupby("k")[["y", *methods]].sum()
+        out["total_by_level"][name] = {m: scores(agg["y"].to_numpy(), agg[m].to_numpy()) for m in methods}
     # Per product and week (7 days after the origin, etc.): less noise than daily counts.
     wk = df.assign(w=(df["day"] - df["origin"]) // 7).groupby(["origin", "p", "w"])[["y", *methods]].sum()
     out["weekly_per_product"] = {m: scores(wk["y"].to_numpy(), wk[m].to_numpy()) for m in methods}
     # By horizon (first week vs last week).
     week = df["day"] - df["origin"]
-    out["by_horizon"] = {f"jours {a + 1}-{a + 7}": {m: scores(y[(week >= a) & (week < a + 7)], df[m].to_numpy()[(week >= a) & (week < a + 7)])["wape"]
-                                                    for m in ("model", "same weekday, 4 weeks")} for a in range(0, data.horizon, 7)}
+    out["by_horizon"] = {
+        f"jours {a + 1}-{a + 7}": {
+            m: scores(y[(week >= a) & (week < a + 7)], df[m].to_numpy()[(week >= a) & (week < a + 7)])["wape"]
+            for m in ("model", "same weekday, 4 weeks")
+        }
+        for a in range(0, data.horizon, 7)
+    }
     cat = data.cat_of_p[df["p"].to_numpy()]
-    out["by_category"] = {data.cat_names[c]: {m: scores(y[cat == c], df[m].to_numpy()[cat == c]) for m in ("model", "same weekday, 4 weeks")}
-                            for c in np.unique(cat)}
-    per = period_of(data, df["day"].to_numpy())
-    out["by_period"] = {s: {"n_product_days": int((per == s).sum()), **{m: scores(y[per == s], df[m].to_numpy()[per == s]) for m in ("model", "same weekday, 4 weeks")}}
-                        for s in np.unique(per)}
+    out["by_category"] = {
+        data.cat_names[cat_id]: {m: scores(y[cat == cat_id], df[m].to_numpy()[cat == cat_id]) for m in ("model", "same weekday, 4 weeks")}
+        for cat_id in np.unique(cat)
+    }
+    period_labels = period_of(data, df["day"].to_numpy())
+    out["by_period"] = {
+        period: {
+            "n_product_days": int((period_labels == period).sum()),
+            **{m: scores(y[period_labels == period], df[m].to_numpy()[period_labels == period]) for m in ("model", "same weekday, 4 weeks")},
+        }
+        for period in np.unique(period_labels)
+    }
 
     if stockouts is not None:
         # Stock-outs appear as days without sales: the forecast overestimates there. Measured, never corrected in training.

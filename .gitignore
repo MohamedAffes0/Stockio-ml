@@ -11,6 +11,11 @@ wheels/
 
 AGENTS.md
 CLAUDE.md
+.claude
 
 /db
 /reports
+/data/processed/
+/docs/*.html
+/models
+.archify
