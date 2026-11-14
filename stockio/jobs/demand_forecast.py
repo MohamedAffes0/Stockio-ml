@@ -89,7 +89,7 @@ def main(argv: list[str] | None = None) -> None:
     final = M.fit(full_train, None, n_estimators=int(n_trees * 1.1) + 1)
     forecast = M.forecast(data, final, version)
     forecast = forecast[forecast["target_date"] >= first].reset_index(drop=True)  # drop the days before today
-    log(f"modèle final : {len(full):,} lignes ; prévision du {forecast['target_date'].min().date()} au {forecast['target_date'].max().date()}")
+    log(f"modèle final : {len(full_train):,} lignes ; prévision du {forecast['target_date'].min().date()} au {forecast['target_date'].max().date()}")
 
     config.MODELS_DIR.mkdir(parents=True, exist_ok=True)
     model_path = config.MODELS_DIR / f"{version}.joblib"
@@ -114,7 +114,7 @@ def main(argv: list[str] | None = None) -> None:
         "params": {**M.PARAMS, "n_estimators_validation": n_trees},
         "test": test, "discount_test": promo,
         "feature_importance_top15": (gain / gain.sum()).sort_values(ascending=False).head(15).to_dict(),
-        "figure": plots.total_forecast(frame, data, test["total_by_level"], best),
+        "figure": plots.total_forecast(frame, data, test["total_by_level"], best_baseline),
         "model_file": str(model_path), "rows_written_to_db": written,
     }
     config.REPORTS_DIR.mkdir(parents=True, exist_ok=True)
