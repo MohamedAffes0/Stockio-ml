@@ -14,3 +14,7 @@ CLAUDE.md
 
 /db
 /reports
+/data/processed/
+/docs/*.html
+/models
+.archify

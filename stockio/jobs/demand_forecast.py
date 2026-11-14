@@ -76,6 +76,8 @@ def main(argv: list[str] | None = None) -> None:
     o, p28 = test["overall"], test["total_per_product"]
     best = min(M.BASELINES, key=lambda k: p28[k]["wape"])
     log(f"TEST total par produit sur {total} jours (depuis la fin des données) : WAPE {p28['model']['wape']:.3f} vs {p28[best]['wape']:.3f} ({best}) | biais {p28['model']['bias']:+.1%}")
+    lv = test["total_by_level"]
+    log("TEST même total à trois niveaux (modèle vs " + best + ") : " + ", ".join(f"{k} {v['model']['wape']:.1%} vs {v[best]['wape']:.1%}" for k, v in lv.items()))
     log(f"TEST par jour : WAPE {o['model']['wape']:.3f} vs {min(v['wape'] for k, v in o.items() if k != 'model'):.3f} (bruit de Poisson élevé sur les petits comptes)")
 
     promo = M.discount_test(data, model, int(sp["test"][-1]))
@@ -111,7 +113,7 @@ def main(argv: list[str] | None = None) -> None:
         "params": {**M.PARAMS, "n_estimators_validation": n_trees},
         "test": test, "discount_test": promo,
         "feature_importance_top15": (gain / gain.sum()).sort_values(ascending=False).head(15).to_dict(),
-        "figure": plots.total_forecast(frame, data, p28["model"]["wape"], p28[best]["wape"]),
+        "figure": plots.total_forecast(frame, data, test["total_by_level"], best),
         "model_file": str(model_path), "rows_written_to_db": written,
     }
     config.REPORTS_DIR.mkdir(parents=True, exist_ok=True)

@@ -10,7 +10,7 @@ from stockio import config
 from stockio.features import demand as F
 
 # Poisson loss: the target is a count with many zeros (79% of product-days have no sale).
-PARAMS = dict(objective="poisson", n_estimators=1500, learning_rate=0.03, num_leaves=63, min_child_samples=200,
+PARAMS = dict(objective="poisson", n_estimators=6000, learning_rate=0.015, num_leaves=63, min_child_samples=200,
                 subsample=0.8, subsample_freq=1, colsample_bytree=0.8, reg_lambda=5.0, random_state=config.SEED, n_jobs=-1, verbose=-1)
 
 BASELINES = {
@@ -88,6 +88,13 @@ def evaluate(data: F.DemandData, model, origins, stockouts: pd.DataFrame | None 
     # Per product over the horizon (what stock decisions need): total sold vs total forecast for each origin.
     per_prod = df.groupby(["origin", "p"])[["y", *methods]].sum()
     out["total_per_product"] = {m: scores(per_prod["y"].to_numpy(), per_prod[m].to_numpy()) for m in methods}
+    # Same total over the horizon, at three levels: the error shrinks when sales are added up (random noise averages out).
+    key = df["origin"].to_numpy() * 10_000
+    levels = {"produit": key + df["p"].to_numpy(), "categorie": key + data.cat_of_p[df["p"].to_numpy()], "magasin": key}
+    out["total_by_level"] = {}
+    for name, k in levels.items():
+        agg = df.assign(k=k).groupby("k")[["y", *methods]].sum()
+        out["total_by_level"][name] = {m: scores(agg["y"].to_numpy(), agg[m].to_numpy()) for m in methods}
     # Per product and week (7 days after the origin, etc.): less noise than daily counts.
     wk = df.assign(w=(df["day"] - df["origin"]) // 7).groupby(["origin", "p", "w"])[["y", *methods]].sum()
     out["weekly_per_product"] = {m: scores(wk["y"].to_numpy(), wk[m].to_numpy()) for m in methods}

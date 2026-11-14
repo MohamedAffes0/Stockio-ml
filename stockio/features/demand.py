@@ -17,11 +17,11 @@ from stockio.features.calendar import day_index, load_calendar, promo_matrix
 
 HORIZON = 28  # default number of days forecast from the origin
 MAX_HORIZON = 90  # forecast days counted from the end of the data (stale days + days asked); beyond, too few origins
-MIN_HISTORY = 91  # first origin: needs 91 days of history for the longest window
-WINDOWS = (7, 14, 28, 56, 91)
+MIN_HISTORY = 91  # first origin: 91 days of history (longer windows use what exists)
+WINDOWS = (7, 14, 28, 56, 91, 182, 364)
 
 # Product-level variables (history at origin D), then variables of the target day.
-HISTORY_FEATURES = [f"h_mean{w}" for w in WINDOWS] + ["h_zero28", "h_since_sale", "h_dow8", "h_last_year", "h_promo28", "h_age"]
+HISTORY_FEATURES = [f"h_mean{w}" for w in WINDOWS] + ["h_zero28", "h_since_sale", "h_dow8", "h_last_year", "h_ly_window", "h_ly_ratio", "h_promo28", "h_age"]
 TARGET_FEATURES = ["t_h", "t_dow", "t_month", "t_ram", "t_eid", "t_eid_days", "t_school", "t_summer", "t_sales", "t_bf",
                     "t_holiday", "t_promo", "t_promo_next7"]
 PRODUCT_FEATURES = ["p_price", "p_cat", "p_perishable"]
@@ -84,6 +84,14 @@ def build_rows(data: DemandData, D: int, with_target: bool = True, promo_overrid
     u, n_p = data.units, data.units.shape[1]
     hist = u[:D]
     hf = {f"h_mean{w}": hist[-w:].mean(0) for w in WINDOWS}
+    # same period last year: mean over the forecast window, and its ratio to the 28 days that preceded it
+    a = D - 364
+    if a >= 28:
+        win = hist[a: a + data.horizon].mean(0)
+        hf["h_ly_window"] = win
+        hf["h_ly_ratio"] = (win + 0.05) / (hist[a - 28: a].mean(0) + 0.05)
+    else:
+        hf["h_ly_window"] = hf["h_ly_ratio"] = np.full(n_p, np.nan, np.float32)
     hf["h_zero28"] = (hist[-28:] == 0).mean(0)
     sold = hist > 0
     # days since the last sale (capped at 365)

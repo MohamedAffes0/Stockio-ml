@@ -155,7 +155,7 @@ class Recommender:
         return "profile" if known_profile else "anonymous"
 
     def recommend(self, client_id: int | None = None, profile: Profile | None = None, k: int = R.TOP_K,
-                  exclude_product_ids: list[int] | None = None, cart_product_ids: list[int] | None = None) -> dict:
+                    exclude_product_ids: list[int] | None = None, cart_product_ids: list[int] | None = None) -> dict:
         profile = profile or Profile()
         # Products to never suggest: explicit exclusions, the cart sent by the caller and, for a known client,
         # the cart stored in the database (read live: the cart changes with every click).

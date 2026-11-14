@@ -343,7 +343,6 @@ def build_rows(data: RecData, st: SimpleNamespace, c: np.ndarray, p: np.ndarray)
     df["c"], df["p"] = c, p
     return df
 
-
 def positives(data: RecData, D: int) -> pd.DataFrame:
     """Actual purchases (client, product) in the [D, D + HORIZON) window."""
     d = data.events["day"].to_numpy()
