@@ -155,25 +155,28 @@ class Recommender:
         return "profile" if known_profile else "anonymous"
 
     def recommend(self, client_id: int | None = None, profile: Profile | None = None, k: int = R.TOP_K,
-                  exclude_product_ids: list[int] | None = None, cart_product_ids: list[int] | None = None) -> dict:
+                    exclude_product_ids: list[int] | None = None, cart_product_ids: list[int] | None = None) -> dict:
         profile = profile or Profile()
         # Products to never suggest: explicit exclusions, the cart sent by the caller and, for a known client,
         # the cart stored in the database (read live: the cart changes with every click).
         excluded = list(exclude_product_ids or []) + list(cart_product_ids or [])
-        if client_id in self.ctx.client_index:
+        # Snapshot ctx before I/O so the membership check is consistent with what we pass to load_cart.
+        ctx_snap = self.ctx
+        if client_id is not None and client_id in ctx_snap.client_index:
             excluded += db.load_cart(client_id)
         with self.lock:
             ctx = self.ctx
             mode = self._fill_scratch(ctx, client_id, profile)
             allowed = ctx.allowed.copy()
             allowed[[ctx.product_index[i] for i in excluded if i in ctx.product_index]] = False
-            s = np.array([ctx.scratch])
-            c, p = F.candidate_pairs(ctx.data, ctx.state, s, allowed)
+            scratch_clients = np.array([ctx.scratch])
+            c, p = F.candidate_pairs(ctx.data, ctx.state, scratch_clients, allowed)
             rows = F.build_rows(ctx.data, ctx.state, c, p)
-            rows["score"] = R.score(self.model, rows)
-            top = R.top_list(rows, k, n_new=min(R.DISCOVERY_SLOTS, k))
-            repeat = (rows.set_index("p")["cp_cnt"] > 0).reindex(top["p"]).to_numpy()
             day = ctx.data.date(ctx.data.now_day)
+        # LightGBM inference and ranking on a local DataFrame — no shared state needed.
+        rows["score"] = R.score(self.model, rows)
+        top = R.top_list(rows, k, n_new=min(R.DISCOVERY_SLOTS, k))
+        repeat = (rows.set_index("p")["cp_cnt"] > 0).reindex(top["p"]).to_numpy()
 
         items = self._items(ctx, top["p"].to_numpy(), top["score"].to_numpy(), repeat)
         return {"mode": mode, "client_id": client_id if client_id in ctx.client_index else None, "model_version": self.version,
@@ -198,8 +201,9 @@ class Recommender:
                             exclude_product_ids: list[int] | None = None, cart_product_ids: list[int] | None = None) -> dict:
         """Products that complete the current cart: the request cart plus, for a known client, the cart stored in the database."""
         profile = profile or Profile()
+        ctx_snap = self.ctx
         cart_ids = list(cart_product_ids or [])
-        if client_id in self.ctx.client_index:
+        if client_id is not None and client_id in ctx_snap.client_index:
             cart_ids += db.load_cart(client_id)
         with self.lock:
             ctx = self.ctx
