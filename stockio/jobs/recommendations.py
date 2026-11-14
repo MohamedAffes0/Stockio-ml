@@ -38,15 +38,15 @@ def profile_effects(data: F.RecData, top: pd.DataFrame, D: int) -> dict:
     age = (D - data.birth_day) / 365.25
 
     def share(category: str, mask: np.ndarray) -> float:
-        d = df[df["c"].isin(np.where(mask)[0])]
-        return float((d["cat"] == category).mean()) if len(d) else float("nan")
+        subset = df[df["c"].isin(np.where(mask)[0])]
+        return float((subset["cat"] == category).mean()) if len(subset) else float("nan")
 
-    ok = data.consent
+    consenting = data.consent
     return {
-        "beaute : femmes vs hommes": [share("beaute", ok & (data.sex == 1)), share("beaute", ok & (data.sex == 0))],
-        "sante : 45 ans et plus vs moins de 25 ans": [share("sante", ok & (age >= 45)), share("sante", ok & (age < 25))],
-        "boissons : moins de 25 ans vs 45 ans et plus": [share("boissons", ok & (age < 25)), share("boissons", ok & (age >= 45))],
-        "jouets_bebe : foyer de 4+ vs foyer seul": [share("jouets_bebe", ok & (data.hh >= 4)), share("jouets_bebe", ok & (data.hh == 1))],
+        "beaute : femmes vs hommes": [share("beaute", consenting & (data.sex == 1)), share("beaute", consenting & (data.sex == 0))],
+        "sante : 45 ans et plus vs moins de 25 ans": [share("sante", consenting & (age >= 45)), share("sante", consenting & (age < 25))],
+        "boissons : moins de 25 ans vs 45 ans et plus": [share("boissons", consenting & (age < 25)), share("boissons", consenting & (age >= 45))],
+        "jouets_bebe : foyer de 4+ vs foyer seul": [share("jouets_bebe", consenting & (data.hh >= 4)), share("jouets_bebe", consenting & (data.hh == 1))],
     }
 
 def main(argv: list[str] | None = None) -> None:
@@ -60,45 +60,45 @@ def main(argv: list[str] | None = None) -> None:
 
     data = F.load_data()
     version = args.model_version or f"recommendations-{data.date(data.now_day):%Y%m%d}"
-    sp = R.split_cutoffs(data)
+    splits = R.split_cutoffs(data)
     log(f"{data.n_clients:,} clients, {data.n_products} produits, {len(data.events):,} achats | version {version}")
-    log(f"coupures : {len(sp['train'])} pour l'entraînement ({data.date(sp['train'][0]).date()} -> {data.date(sp['train'][-1]).date()}), "
-        f"validation {data.date(sp['valid']).date()}, test {data.date(sp['test']).date()}")
+    log(f"coupures : {len(splits['train'])} pour l'entraînement ({data.date(splits['train'][0]).date()} -> {data.date(splits['train'][-1]).date()}), "
+        f"validation {data.date(splits['valid']).date()}, test {data.date(splits['test']).date()}")
 
-    train = R.build_dataset(data, sp["train"], R.NEG_FRACTION, profile_dropout=R.PROFILE_DROPOUT)
-    valid = R.build_dataset(data, [sp["valid"]])
+    train = R.build_dataset(data, splits["train"], R.NEG_FRACTION, profile_dropout=R.PROFILE_DROPOUT)
+    valid = R.build_dataset(data, [splits["valid"]])
     log(f"entraînement : {len(train):,} exemples dont {int(train['y'].sum()):,} achats | validation : {len(valid):,}")
 
     tried = {}
     for objective in ("binary", "lambdarank"):
         model = R.fit(train, valid, objective)
-        m = R.evaluate_cutoff(data, sp["valid"], model)["methods"]["model"]["tous"]
-        tried[objective] = {"model": model, "ndcg@10": m["ndcg@10"], "recall@20": m["recall@20"], "n_trees": R.best_iteration(model)}
-        log(f"{objective:10s} validation : ndcg@10 {m['ndcg@10']:.3f}, rappel@20 {m['recall@20']:.3f} ({tried[objective]['n_trees']} arbres)")
+        metrics = R.evaluate_cutoff(data, splits["valid"], model)["methods"]["model"]["tous"]
+        tried[objective] = {"model": model, "ndcg@10": metrics["ndcg@10"], "recall@20": metrics["recall@20"], "n_trees": R.best_iteration(model)}
+        log(f"{objective:10s} validation : ndcg@10 {metrics['ndcg@10']:.3f}, rappel@20 {metrics['recall@20']:.3f} ({tried[objective]['n_trees']} arbres)")
     objective = max(tried, key=lambda o: tried[o]["ndcg@10"])
     chosen = tried[objective]
 
-    test = R.evaluate_cutoff(data, sp["test"], chosen["model"])
-    t = test["methods"]
-    best_base = max((k for k in t if k != "model"), key=lambda k: t[k]["tous"]["recall@20"])
-    log(f"TEST ({test['cutoff']}) : rappel@20 {t['model']['tous']['recall@20']:.3f} vs {t[best_base]['tous']['recall@20']:.3f} "
-        f"({R.BASELINES[best_base]}) | ndcg@10 {t['model']['tous']['ndcg@10']:.3f} vs {t[best_base]['tous']['ndcg@10']:.3f}")
+    test = R.evaluate_cutoff(data, splits["test"], chosen["model"])
+    test_methods = test["methods"]
+    best_base = max((k for k in test_methods if k != "model"), key=lambda k: test_methods[k]["tous"]["recall@20"])
+    log(f"TEST ({test['cutoff']}) : rappel@20 {test_methods['model']['tous']['recall@20']:.3f} vs {test_methods[best_base]['tous']['recall@20']:.3f} "
+        f"({R.BASELINES[best_base]}) | ndcg@10 {test_methods['model']['tous']['ndcg@10']:.3f} vs {test_methods[best_base]['tous']['ndcg@10']:.3f}")
 
     # Suggestions linked to the cart: weight of the cart chosen on the validation month, measured once on the test month.
-    cart_valid = R.evaluate_cart(data, sp["valid"], chosen["model"])
+    cart_valid = R.evaluate_cart(data, splits["valid"], chosen["model"])
     cart_weight = R.best_weight(cart_valid)
-    cart_test = R.evaluate_cart(data, sp["test"], chosen["model"], (cart_weight,))
-    cm = cart_test["methods"]
+    cart_test = R.evaluate_cart(data, splits["test"], chosen["model"], (cart_weight,))
+    cart_methods = cart_test["methods"]
     log(f"PANIER ({cart_test['cutoff']}, {cart_test['n_cases']:,} cas, poids {cart_weight:g}) : hit@10 "
-        f"{cm[f'blend (weight {cart_weight:g})']['hit@10']:.3f} vs {cm['personal score alone']['hit@10']:.3f} (sans panier), "
-        f"{cm['cart alone']['hit@10']:.3f} (panier seul), {cm['popularity']['hit@10']:.3f} (popularité)")
+        f"{cart_methods[f'blend (weight {cart_weight:g})']['hit@10']:.3f} vs {cart_methods['personal score alone']['hit@10']:.3f} (sans panier), "
+        f"{cart_methods['cart alone']['hit@10']:.3f} (panier seul), {cart_methods['popularity']['hit@10']:.3f} (popularité)")
 
     # Final model: all cutoffs whose window has ended (including validation and test).
     first = (pd.Timestamp(R.FIRST_CUTOFF) - data.start).days
     final_cuts = list(range(first, data.now_day - F.HORIZON + 1, 15))
-    full = R.build_dataset(data, final_cuts, R.NEG_FRACTION, profile_dropout=R.PROFILE_DROPOUT)
-    final = R.fit(full, None, objective, n_estimators=int(chosen["n_trees"] * 1.1) + 1)
-    log(f"modèle final : {len(full):,} exemples, {len(final_cuts)} coupures")
+    full_train = R.build_dataset(data, final_cuts, R.NEG_FRACTION, profile_dropout=R.PROFILE_DROPOUT)
+    final = R.fit(full_train, None, objective, n_estimators=int(chosen["n_trees"] * 1.1) + 1)
+    log(f"modèle final : {len(full_train):,} exemples, {len(final_cuts)} coupures")
 
     # Robustness measures use the model trained BEFORE the validation month (the final model has seen the test month).
     # Partial profile: same test clients, with part of the profile erased (including candidates).
@@ -134,7 +134,7 @@ def main(argv: list[str] | None = None) -> None:
         "test": test,
         "improvement_vs_best_baseline": {
             "baseline": best_base,
-            **{k: t["model"]["tous"][k] / t[best_base]["tous"][k] - 1 for k in ("recall@20", "ndcg@10", "map@12")},
+            **{k: test_methods["model"]["tous"][k] / test_methods[best_base]["tous"][k] - 1 for k in ("recall@20", "ndcg@10", "map@12")},
         },
         "feature_importance_top15": (gain / gain.sum()).sort_values(ascending=False).head(15).to_dict(),
         "cart": {"weight": cart_weight, "validation": cart_valid, "test": cart_test},

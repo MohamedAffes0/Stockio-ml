@@ -93,28 +93,25 @@ def health() -> dict:
     return {"status": "ok", "model_version": rec.version, "trained_until": rec.trained_until,
             "predicted_for": str(rec.ctx.data.date(rec.ctx.data.now_day).date())}
 
+def _parse_request(req: RecommendationRequest, rec: Recommender) -> Profile:
+    unknown = [c for c in req.interests or [] if c not in rec.ctx.cat_index]
+    if unknown:
+        raise HTTPException(422, f"Catégories inconnues : {unknown}")
+    return Profile(sex=req.sex, age=req.age, occupation=req.occupation, education=req.education, income=req.income,
+                    household_size=req.household_size, governorate=req.governorate, interests=req.interests)
+
 @app.post("/recommendations", response_model=RecommendationResponse)
 def recommendations(req: RecommendationRequest) -> dict:
     """Return product recommendations for a given client."""
     rec: Recommender = app.state.recommender
-    unknown = [c for c in req.interests or [] if c not in rec.ctx.cat_index]
-    if unknown:
-        raise HTTPException(422, f"Unknown categories: {unknown}")
-    profile = Profile(sex=req.sex, age=req.age, occupation=req.occupation, education=req.education, income=req.income,
-                        household_size=req.household_size, governorate=req.governorate, interests=req.interests)
-    return rec.recommend(req.client_id, profile, req.k, req.exclude_product_ids, req.cart_product_ids)
+    return rec.recommend(req.client_id, _parse_request(req, rec), req.k, req.exclude_product_ids, req.cart_product_ids)
 
 
 @app.post("/recommendations/cart", response_model=CartResponse)
 def cart_recommendations(req: RecommendationRequest) -> dict:
     """Products that go with the current cart (cart_product_ids and, for a known client, the cart stored in the database)."""
     rec: Recommender = app.state.recommender
-    unknown = [c for c in req.interests or [] if c not in rec.ctx.cat_index]
-    if unknown:
-        raise HTTPException(422, f"Catégories inconnues : {unknown}")
-    profile = Profile(sex=req.sex, age=req.age, occupation=req.occupation, education=req.education, income=req.income,
-                        household_size=req.household_size, governorate=req.governorate, interests=req.interests)
-    return rec.recommend_for_cart(req.client_id, profile, req.k, req.exclude_product_ids, req.cart_product_ids)
+    return rec.recommend_for_cart(req.client_id, _parse_request(req, rec), req.k, req.exclude_product_ids, req.cart_product_ids)
 
 
 @app.post("/reload")
