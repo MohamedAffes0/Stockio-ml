@@ -25,6 +25,7 @@ env DATABASE_URL=postgresql://medaffes:MOT_DE_PASSE@localhost:5432/stockio \
 | `DATABASE_URL` | Connexion PostgreSQL (ne jamais écrire dans le dépôt) |
 | `STOCKIO_MODEL=models/recommendations-essai1.joblib` | Choisir un modèle précis |
 | `STOCKIO_REFRESH_SECONDS=3600` | Relire la base toutes les heures |
+| `STOCKIO_RETRAIN_SECONDS=604800` | Réentraîner M2 automatiquement (ex. 604800 = hebdomadaire) |
 | `--host 0.0.0.0` | Accepter les connexions extérieures |
 | `--reload` | Redémarrer au changement de code (dev) |
 
@@ -34,8 +35,11 @@ env DATABASE_URL=postgresql://medaffes:MOT_DE_PASSE@localhost:5432/stockio \
 |---|---|
 | `POST /recommendations` | Suggestions pour la page client |
 | `POST /recommendations/cart` | Produits qui complètent le panier |
-| `GET /health` | Version du modèle, fin des données, date de prédiction |
-| `POST /reload` | Relit la base (achats, stock, promotions) sans réentraîner |
+| `GET /health` | Version du modèle M1, fin des données, date de prédiction |
+| `POST /reload` | Relit la base (achats, stock, promotions) sans réentraîner M1 |
+| `POST /forecast/refresh` | Regénère les prévisions M2 sans réentraîner (~1 s) — bouton admin |
+| `POST /forecast/retrain` | Réentraîne le modèle M2 (~1–2 min) — normalement via scheduler |
+| `GET /forecast/status` | État du job M2 : en cours, modèle actif, dernière date prévue |
 
 ## 3. `POST /recommendations`
 
@@ -140,38 +144,59 @@ Mêmes paramètres. `cart_product_ids` est le panier ; pour un client connu, le 
 
 ## 7. Exemples d'appels
 
-```fish
+### M1 — suggestions
+
+```bash
 # état du service
-curl -s localhost:8000/health
+curl -s localhost:8000/health | python3 -m json.tool
 
 # client connu
 curl -s -X POST localhost:8000/recommendations \
-  -H 'content-type: application/json' -d '{"client_id": 45}'
+  -H 'content-type: application/json' -d '{"client_id": 45}' | python3 -m json.tool
 
-# nouveau client avec profil
+# nouveau client avec profil (consentement requis côté back-end)
 curl -s -X POST localhost:8000/recommendations \
   -H 'content-type: application/json' \
-  -d '{"sex": "F", "age": 28, "interests": [5, 6], "k": 10}'
+  -d '{"sex": "F", "age": 28, "governorate": "Tunis", "interests": [5, 6], "k": 10}' \
+  | python3 -m json.tool
 
 # visiteur anonyme
 curl -s -X POST localhost:8000/recommendations \
-  -H 'content-type: application/json' -d '{}'
+  -H 'content-type: application/json' -d '{}' | python3 -m json.tool
 
-# exclure le panier en cours
+# exclure des produits (panier en cours)
 curl -s -X POST localhost:8000/recommendations \
   -H 'content-type: application/json' \
-  -d '{"client_id": 45, "cart_product_ids": [102, 104, 230]}'
+  -d '{"client_id": 45, "cart_product_ids": [102, 104, 230], "k": 5}' \
+  | python3 -m json.tool
 
 # compléments de panier
 curl -s -X POST localhost:8000/recommendations/cart \
   -H 'content-type: application/json' \
-  -d '{"client_id": 45, "cart_product_ids": [1, 19], "k": 8}'
+  -d '{"client_id": 45, "cart_product_ids": [1, 19], "k": 8}' | python3 -m json.tool
 
-# relire la base sans réentraîner
-curl -s -X POST localhost:8000/reload
+# relire la base M1 sans réentraîner
+curl -s -X POST localhost:8000/reload | python3 -m json.tool
 ```
 
-Sortie lisible : ajouter `| python3 -m json.tool`.
+### M2 — prévisions (depuis le back-end ou le dashboard admin)
+
+```bash
+# état du job M2 (running, modèle actif, dernière date prévue)
+curl -s localhost:8000/forecast/status | python3 -m json.tool
+
+# bouton "Actualiser les prévisions" (~1 s, sans réentraîner)
+curl -s -X POST localhost:8000/forecast/refresh | python3 -m json.tool
+
+# polling jusqu'à la fin
+until [ "$(curl -s localhost:8000/forecast/status | python3 -c \
+  'import sys,json; print(json.load(sys.stdin)["running"])')" = "False" ]; do
+  echo "en cours..." && sleep 2
+done && echo "terminé"
+
+# forcer un réentraînement complet (~2 min, normalement fait par le scheduler)
+curl -s -X POST localhost:8000/forecast/retrain | python3 -m json.tool
+```
 
 ## 8. Dépannage
 
