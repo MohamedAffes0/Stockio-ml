@@ -2,7 +2,7 @@
 
 > Les chiffres sont mesurés sur le dataset du projet (CSV `data/raw/` ou base PostgreSQL), du 1er janvier 2024 au 30 septembre 2026.
 
-Commandes : [M1-commandes.md](M1-commandes.md) · API : [M1-api.md](M1-api.md) · Données : [dataset.md](dataset.md)
+Commandes : [M1-commandes.md](M1-commandes.md) · API : [api.md](api.md) · Données : [dataset.md](dataset.md)
 
 ## Sommaire
 1. [Objectif](#1-objectif)
@@ -30,7 +30,7 @@ Afficher **les produits que le client a le plus de chances d'acheter dans les 30
   (toute la boutique)       (7 sources)                        (57 variables)
 ```
 
-Calculé à la demande par l'API — pas stocké en base. Voir [M1-api.md](M1-api.md).
+Calculé à la demande par l'API — pas stocké en base. Voir [api.md](api.md).
 
 ## 2. Principe : la date de coupure
 

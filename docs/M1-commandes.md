@@ -2,7 +2,7 @@
 
 Depuis la racine du projet (`~/Desktop/Stockio`). Syntaxe fish ; sous bash : `export NOM=valeur`.
 
-Modèle : [M1-suggestions.md](M1-suggestions.md) · API : [M1-api.md](M1-api.md) · PostgreSQL : [dataset.md](dataset.md)
+Modèle : [M1-suggestions.md](M1-suggestions.md) · API : [api.md](api.md) · PostgreSQL : [dataset.md](dataset.md)
 
 ## Résumé : le chemin le plus court
 
@@ -73,7 +73,7 @@ Le gain sur `recall@20`, `ndcg@10` et `map@12` doit être positif.
 
 ## 4. Lancer l'API
 
-Voir [M1-api.md](M1-api.md) pour les détails complets (routes, paramètres, exemples, variables d'environnement).
+Voir [api.md](api.md) pour les détails complets (routes, paramètres, exemples, variables d'environnement).
 
 ```fish
 uv run uvicorn stockio.api.main:app --port 8000
@@ -106,7 +106,7 @@ Les tests nécessitent `data/raw/` et un modèle dans `models/`.
 
 ## 7. Dépannage
 
-Problèmes PostgreSQL → [dataset.md](dataset.md). Problèmes API → [M1-api.md](M1-api.md).
+Problèmes PostgreSQL → [dataset.md](dataset.md). Problèmes API → [api.md](api.md).
 
 | Message ou symptôme | Cause | Solution |
 |---|---|---|
