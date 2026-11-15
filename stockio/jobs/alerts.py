@@ -107,6 +107,9 @@ def main(argv=None) -> None:
     log(f"{len(products)} produits actifs chargés")
 
     forecasts = db.load_demand_forecasts()
+    if forecasts.empty or forecasts["target_date"].isna().all():
+        log("aucune prévision disponible — M3 ignoré (relancer après /forecast/retrain)")
+        return
     log(
         f"{len(forecasts):,} lignes de prévisions chargées "
         f"({forecasts['target_date'].min().date()} → {forecasts['target_date'].max().date()})"

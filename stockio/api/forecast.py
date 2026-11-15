@@ -42,6 +42,27 @@ def forecast_refresh() -> dict:
     threading.Thread(target=_run_demand_job, args=(["--model-file", latest],), daemon=True).start()
     return {"status": "started", "model_file": latest}
 
+@router.post("/alerts")
+def forecast_alerts() -> dict:
+    """Recompute stock alerts from the existing forecasts (~1 s). Does not rerun M2."""
+    if _forecast_lock.locked():
+        raise HTTPException(409, "A forecast job is already running.")
+
+    def _run_alerts() -> None:
+        if not _forecast_lock.acquire(blocking=False):
+            return
+        try:
+            from stockio.jobs import alerts
+            alerts.main([])
+        except Exception as exc:
+            print(f"[forecast] error: {exc}", flush=True)
+        finally:
+            _forecast_lock.release()
+
+    threading.Thread(target=_run_alerts, daemon=True).start()
+    return {"status": "started"}
+
+
 @router.post("/retrain")
 def forecast_retrain() -> dict:
     """Retrain the forecast model on all data (~1–2 min). Normally triggered by the scheduler."""
