@@ -7,10 +7,11 @@ Modèle : [M2-prevision.md](M2-prevision.md) · Données : [dataset.md](dataset.
 ## Résumé
 
 ```fish
-uv run python -m stockio.jobs.demand_forecast              # 28 jours à partir d'aujourd'hui (~1–2 min)
-uv run python -m stockio.jobs.demand_forecast --days 7     # 7 jours
-uv run python -m stockio.jobs.demand_forecast --month      # tout le mois suivant
-uv run python -m stockio.jobs.demand_forecast --dry-run    # sans écrire dans la base
+uv run python -m stockio.jobs.demand_forecast                                          # 28 jours, réentraîne (~1–2 min)
+uv run python -m stockio.jobs.demand_forecast --days 7                                 # 7 jours, réentraîne
+uv run python -m stockio.jobs.demand_forecast --month                                  # tout le mois suivant, réentraîne
+uv run python -m stockio.jobs.demand_forecast --dry-run                                # sans écrire dans la base
+uv run python -m stockio.jobs.demand_forecast --model-file models/demand-*.joblib      # sans réentraîner (~1 s)
 ```
 
 ---
@@ -23,6 +24,7 @@ uv run python -m stockio.jobs.demand_forecast --dry-run    # sans écrire dans l
 | `--month` | Tout le mois calendaire suivant |
 | `--dry-run` | Entraîne et génère le CSV mais n'écrit rien dans la base |
 | `--model-version NOM` | Nom de la version et du fichier `.joblib` (défaut : `demand-AAAAMMJJ-Nj`) |
+| `--model-file FICHIER` | Charge un `.joblib` existant et saute l'entraînement (quelques secondes) |
 
 `--days` et `--month` sont mutuellement exclusifs.
 
@@ -71,16 +73,20 @@ Résultat attendu : WAPE magasin < 5 %, catégorie < 10 %, produit < 30 % ; rati
 
 ## 6. Quand relancer
 
-| Situation | Action |
-|---|---|
-| Chaque semaine (données nouvelles) | Relancer le job avec `--days 28` |
-| Une promotion vient d'être créée ou modifiée | Relancer immédiatement (la prévision suppose les remises planifiées dans `promotions`) |
-| Besoin de prévoir le mois suivant | `--month` |
-| Performances dégradées ou réglages modifiés | Relancer — l'écriture est idempotente |
+| Situation | Action | Durée |
+|---|---|---|
+| Les prévisions en base sont passées | `--model-file` + `--days 28` | ~1 s |
+| Nouveau produit ajouté | `--model-file` + `--days 28` (prévision approximative jusqu'au prochain réentraînement) | ~1 s |
+| Une promotion vient d'être créée ou modifiée | `--model-file` + `--days 28` | ~1 s |
+| Chaque semaine (cycle normal) | Sans `--model-file` — réentraîne sur toutes les données | ~1–2 min |
+| Performances dégradées ou réglages modifiés | Sans `--model-file` | ~1–2 min |
 
-Exemple cron (tous les lundis à 4 h) :
+**Règle simple** : `--model-file` pour les mises à jour rapides (nouvelles données, nouvelles prévisions) ; réentraîner une fois par semaine ou par mois pour que le modèle apprenne les nouvelles tendances.
+
+Exemple cron (réentraînement tous les lundis à 4 h, puis actualisation quotidienne à 5 h) :
 ```cron
 0 4 * * 1  cd /chemin/vers/Stockio && DATABASE_URL=... uv run python -m stockio.jobs.demand_forecast --days 28 >> logs/demand.log 2>&1
+0 5 * * 2-7  cd /chemin/vers/Stockio && DATABASE_URL=... uv run python -m stockio.jobs.demand_forecast --model-file models/$(ls -t models/demand-*.joblib | head -1 | xargs basename) --days 28 >> logs/demand.log 2>&1
 ```
 
 ## 7. Tests
