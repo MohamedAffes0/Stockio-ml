@@ -2,11 +2,9 @@
 M2 training and forecast: units sold per product and per day, over the next N days (admin page).
 
     uv run python -m stockio.jobs.demand_forecast [--days N | --month] [--dry-run] [--model-version V]
-    uv run python -m stockio.jobs.demand_forecast --model-file models/demand-*.joblib [--days N | --month]
 
---days N      : forecast the N days starting TODAY (system date; default 28: 7 = one week, 30 = thirty days).
---month       : forecast the whole next calendar month (1st to last day).
---model-file F: skip training; load an existing .joblib and jump straight to forecasting (a few seconds).
+--days N : forecast the N days starting TODAY (system date; default 28: 7 = one week, 30 = thirty days).
+--month  : forecast the whole next calendar month (1st to last day).
 If the data stop before today (e.g. last order 3 weeks ago), the model forecasts from the end of the data and the
 rows before the requested start are dropped: the longer the gap, the less precise the forecast.
 
@@ -43,7 +41,6 @@ def main(argv: list[str] | None = None) -> None:
     group.add_argument("--days", type=int, default=F.HORIZON, help=f"nombre de jours à prévoir (1 à {F.MAX_HORIZON}, défaut {F.HORIZON})")
     group.add_argument("--month", action="store_true", help="prévoir tout le mois suivant")
     ap.add_argument("--dry-run", action="store_true", help="n'écrit pas dans la base (CSV seulement)")
-    ap.add_argument("--model-file", metavar="FICHIER", help="charger ce .joblib au lieu de réentraîner (quelques secondes)")
     args = ap.parse_args(argv)
     t0 = time.time()
 
@@ -95,45 +92,6 @@ def main(argv: list[str] | None = None) -> None:
 
     splits = M.split_origins(data)
     log(f"{data.units.shape[1]} produits, {data.n_days} jours, {int(data.units.sum()):,} unités | version {version}")
-
-    if args.model_file:
-        # --- mode sans réentraînement ---
-        saved = joblib.load(args.model_file)
-        final = saved["model"]
-        log(f"modèle chargé : {args.model_file} (trained_until {saved['trained_until']})")
-        forecast = M.forecast(data, final, version)
-        forecast = forecast[forecast["target_date"] >= first].reset_index(drop=True)
-        log(f"prévision du {forecast['target_date'].min().date()} au {forecast['target_date'].max().date()}")
-
-        config.MODELS_DIR.mkdir(parents=True, exist_ok=True)
-        model_path = config.MODELS_DIR / f"{version}.joblib"
-        joblib.dump({**saved, "version": version}, model_path)
-        config.PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
-        forecast.to_csv(CSV_FILE, index=False)
-        log(f"CSV : {CSV_FILE}")
-
-        written = 0
-        if db.use_database() and not args.dry_run:
-            written = db.write_demand_forecasts(forecast)
-            log(f"{written:,} lignes écrites dans demand_forecasts")
-        else:
-            log("base non modifiée (--dry-run ou DATABASE_URL absent)")
-
-        gain = pd.Series(final.booster_.feature_importance("gain"), index=F.FEATURES)
-        report = {
-            "model_version": version, "loaded_from": args.model_file,
-            "data_end": str((data_end - pd.Timedelta(days=1)).date()), "forecast_from": str(first.date()), "forecast_to": str(last.date()),
-            "horizon_days": days, "horizon_from_data_end": total,
-            "feature_importance_top15": (gain / gain.sum()).sort_values(ascending=False).head(15).to_dict(),
-            "model_file": str(model_path), "rows_written_to_db": written,
-        }
-        config.REPORTS_DIR.mkdir(parents=True, exist_ok=True)
-        REPORT_FILE.write_text(json.dumps(_round(report), indent=2, ensure_ascii=False))
-        log(f"rapport : {REPORT_FILE}")
-        return
-
-    # --- mode entraînement complet ---
-    splits = M.split_origins(data)
     log(f"origines hebdomadaires : {len(splits['train'])} entraînement, {len(splits['valid'])} validation, {len(splits['test'])} test | horizon {total} jours depuis la fin des données ({data_end.date()}), prévision écrite du {first.date()} au {last.date()}")
 
     train, valid = M.build_dataset(data, splits["train"]), M.build_dataset(data, splits["valid"])

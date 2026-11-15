@@ -1,5 +1,5 @@
 """
-Point d'entrée uvicorn pour l'API Stockio.
+Uvicorn entry point.
 
     uv run uvicorn stockio.api.main:app --port 8000
     DATABASE_URL=postgresql://... uv run uvicorn stockio.api.main:app --port 8000
