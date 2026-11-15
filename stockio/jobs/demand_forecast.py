@@ -38,6 +38,7 @@ def _round(obj, n: int = 4):
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[1])
     ap.add_argument("--model-version", help="nom de la version (défaut : demand-AAAAMMJJ, date des données)")
+    ap.add_argument("--model-file", metavar="FICHIER", help="charger ce .joblib au lieu de réentraîner (~1 s)")
     group = ap.add_mutually_exclusive_group()
     group.add_argument("--days", type=int, default=F.HORIZON, help=f"nombre de jours à prévoir (1 à {F.MAX_HORIZON}, défaut {F.HORIZON})")
     group.add_argument("--month", action="store_true", help="prévoir tout le mois suivant")
@@ -64,6 +65,35 @@ def main(argv: list[str] | None = None) -> None:
         ap.error(f"{total} jours à prévoir depuis la fin des données ({data_end.date()}) : maximum {F.MAX_HORIZON}")
     data.horizon = total
     version = args.model_version or f"demand-{first:%Y%m%d}-{days}j"
+
+    # Fast path: load an existing model instead of retraining (~1 s vs ~2 min).
+    if args.model_file:
+        saved = joblib.load(args.model_file)
+        final = saved["model"]
+        log(f"modèle chargé : {args.model_file} (trained_until {saved.get('trained_until', '?')})")
+        forecast = M.forecast(data, final, version)
+        forecast = forecast[forecast["target_date"] >= first].reset_index(drop=True)
+        log(f"prévision du {forecast['target_date'].min().date()} au {forecast['target_date'].max().date()}")
+        config.PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
+        forecast.to_csv(CSV_FILE, index=False)
+        log(f"CSV : {CSV_FILE}")
+        written = 0
+        if db.use_database() and not args.dry_run:
+            written = db.write_demand_forecasts(forecast)
+            log(f"{written:,} lignes écrites dans demand_forecasts")
+        else:
+            log("base non modifiée (--dry-run ou DATABASE_URL absent)")
+        config.REPORTS_DIR.mkdir(parents=True, exist_ok=True)
+        # Update only the forecast range in the existing report (keep test metrics).
+        report = {}
+        if REPORT_FILE.exists():
+            report = json.loads(REPORT_FILE.read_text())
+        report.update({"forecast_from": str(first.date()), "forecast_to": str(last.date()), "rows_written_to_db": written})
+        REPORT_FILE.write_text(json.dumps(report, indent=2, ensure_ascii=False))
+        log(f"rapport mis à jour : {REPORT_FILE}")
+        return
+
+    splits = M.split_origins(data)
     log(f"{data.units.shape[1]} produits, {data.n_days} jours, {int(data.units.sum()):,} unités | version {version}")
 
     if args.model_file:
