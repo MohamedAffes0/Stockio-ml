@@ -21,6 +21,7 @@ import time
 import pandas as pd
 
 from stockio import config, db
+from stockio.plots import alerts as plots
 
 REPORT_FILE = config.REPORTS_DIR / "alerts_metrics.json"
 CSV_FILE = config.PROCESSED_DIR / "alerts.csv"
@@ -140,11 +141,21 @@ def main(argv=None) -> None:
         f"précision {metrics['precision']:.2%}, rappel {metrics['recall']:.2%}, F1 {metrics['f1']:.2%}"
     )
 
+    fig_cover = plots.cover_distribution(products, mean_daily, alerts)
+    fig_breakdown = plots.alert_breakdown(alerts, products)
+    fig_pr = plots.precision_recall_chart(metrics)
+    log(f"figures : {fig_cover}, {fig_breakdown}, {fig_pr}")
+
     report = {
         "thresholds": {"overstock_days": OVERSTOCK_DAYS, "buffer_days": BUFFER_DAYS},
         "counts": {"stockout_risk": n_stockout, "overstock": n_overstock, "critical": n_critical},
         "db_write": written,
         "evaluation_vs_ground_truth": metrics,
+        "figures": {
+            "cover_distribution": fig_cover,
+            "alert_breakdown": fig_breakdown,
+            "precision_recall": fig_pr,
+        },
         "csv_file": str(CSV_FILE),
         "note": "M3 est basé sur des règles, pas sur un modèle ML. Les données sont synthétiques.",
     }

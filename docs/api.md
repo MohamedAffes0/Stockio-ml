@@ -2,7 +2,7 @@
 
 Documentation interactive : `http://localhost:8000/docs`
 
-Modèles : [M1-suggestions.md](M1-suggestions.md) · [M2-prevision.md](M2-prevision.md) · [M3-alertes.md](M3-alertes.md)
+Modèles : [M1-suggestions.md](M1-suggestions.md) · [M2-prevision.md](M2-prevision.md) · [M3-alertes.md](M3-alertes.md) · [M4-retard.md](M4-retard.md)
 
 ---
 
@@ -43,6 +43,8 @@ DATABASE_URL=postgresql://user:MOT_DE_PASSE@localhost:5432/stockio \
 | `POST /forecast/alerts` | M3 | Recalcule les alertes de stock seules (~1 s), sans relancer M2 |
 | `POST /forecast/retrain` | M2+M3 | Réentraîne le modèle M2 (~1–2 min) — normalement via scheduler |
 | `GET /forecast/status` | M2 | État du job : en cours, modèle actif, dernière date prévue |
+| `POST /delivery/risk` | M4 | Score de risque de retard pour une livraison au moment de l'expédition |
+| `POST /delivery/reload` | M4 | Recharge le modèle M4 depuis le disque |
 
 ---
 
@@ -298,7 +300,65 @@ done && echo "terminé"
 
 ---
 
-## 6. Codes d'erreur
+## 6. M4 — Risque de retard de livraison
+
+### `POST /delivery/risk`
+
+Score une livraison individuelle au moment de l'expédition. Si la probabilité dépasse le seuil, une alerte `delivery_delay_risk` est créée dans la table `alerts`.
+
+```bash
+curl -s -X POST "localhost:8000/delivery/risk?delivery_id=12345" | python3 -m json.tool
+```
+
+**Réponse :**
+```json
+{
+  "delivery_id": 12345,
+  "risk_score": 0.43,
+  "risk_percent": 43,
+  "risk_level": "high",
+  "promised_at": "2026-09-30",
+  "estimated_delivery_at": "2026-10-02",
+  "factors": ["historique du transporteur", "veille de l'Aïd", "distance élevée"],
+  "alert_created": true,
+  "model_version": "delivery-20261115"
+}
+```
+
+| Champ | Sens |
+|---|---|
+| `risk_score` | Probabilité de retard (0–1) |
+| `risk_percent` | Même valeur en pourcentage entier |
+| `risk_level` | `high` (≥ seuil), `medium` (≥ seuil/2), `low` |
+| `promised_at` | Date de livraison promise au client |
+| `estimated_delivery_at` | Date estimée réelle basée sur l'historique du transporteur ; si > `promised_at`, retard probable |
+| `factors` | 3 facteurs principaux (contributions SHAP positives) en français |
+| `alert_created` | `true` si une alerte a été créée en base (`DATABASE_URL` requis) |
+
+Codes d'erreur : **404** livraison introuvable ; **422** livraison déjà terminée ; **503** modèle non chargé (lancer d'abord `uv run python -m stockio.jobs.delivery_alerts`).
+
+---
+
+### `POST /delivery/reload`
+
+Recharge le modèle M4 depuis le disque. Paramètre optionnel : `model_file` (chemin vers un `.joblib` précis).
+
+```bash
+curl -s -X POST localhost:8000/delivery/reload | python3 -m json.tool
+```
+
+**Réponse :**
+```json
+{
+  "status": "ok",
+  "model_version": "delivery-20261101",
+  "model_file": "models/delivery-20261101.joblib"
+}
+```
+
+---
+
+## 7. Codes d'erreur
 
 | Code | Cause |
 |---|---|
@@ -308,7 +368,7 @@ done && echo "terminé"
 
 ---
 
-## 7. Dépannage
+## 8. Dépannage
 
 | Symptôme | Cause | Solution |
 |---|---|---|
@@ -319,3 +379,4 @@ done && echo "terminé"
 | `Address already in use` | Port occupé | `--port 8001` ou arrêter l'ancien serveur |
 | Les suggestions ne changent pas après un achat | Base non relue | `POST /reload` |
 | L'API lit les CSV au lieu de la base | `DATABASE_URL` absente | `echo $DATABASE_URL` ; voir [dataset.md](dataset.md) |
+| `503` sur `/delivery/risk` | Modèle M4 non chargé | `uv run python -m stockio.jobs.delivery_alerts` |
