@@ -9,7 +9,8 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 from stockio import config  # noqa: E402
-from stockio.jobs.alerts import OVERSTOCK_DAYS  # noqa: E402
+
+OVERSTOCK_DAYS = 180  # copie locale pour éviter l'import circulaire avec jobs.alerts
 
 BLUE, ORANGE, RED, GREY = "#2a78d6", "#eb6834", "#c0392b", "#a8a7a2"
 GREEN = "#27ae60"
@@ -25,7 +26,7 @@ def _save(fig, name: str) -> str:
 
 
 def cover_distribution(products: pd.DataFrame, mean_daily: pd.Series,
-                       alerts: pd.DataFrame) -> str:
+                        alerts: pd.DataFrame) -> str:
     """
     Scatter: couverture en jours vs délai fournisseur, coloré par type d'alerte.
     Montre où se situent les produits à risque.
@@ -47,7 +48,7 @@ def cover_distribution(products: pd.DataFrame, mean_daily: pd.Series,
     for atype, color in color_map.items():
         sub = p[p["alert_type"] == atype].dropna(subset=["cover_days"])
         ax.scatter(sub["supplier_lead_days"], sub["cover_days"],
-                   color=color, alpha=0.55, s=18, label=label_map[atype], zorder=3)
+                    color=color, alpha=0.55, s=18, label=label_map[atype], zorder=3)
 
     # Reference lines
     lead_range = np.linspace(0, p["supplier_lead_days"].max() + 5, 100)
