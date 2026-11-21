@@ -45,6 +45,8 @@ DATABASE_URL=postgresql://user:MOT_DE_PASSE@localhost:5432/stockio \
 | `GET /forecast/status` | M2 | État du job : en cours, modèle actif, dernière date prévue |
 | `POST /delivery/risk` | M4 | Score de risque de retard pour une livraison au moment de l'expédition |
 | `POST /delivery/reload` | M4 | Recharge le modèle M4 depuis le disque |
+| `POST /coupon/candidates` | M5 | Liste des clients les plus réceptifs à un coupon (triés par uplift) |
+| `POST /coupon/reload` | M5 | Recharge le modèle M5 depuis le disque |
 
 ---
 
@@ -358,7 +360,68 @@ curl -s -X POST localhost:8000/delivery/reload | python3 -m json.tool
 
 ---
 
-## 7. Codes d'erreur
+## 7. M5 — Ciblage des coupons
+
+### `POST /coupon/candidates`
+
+Retourne les `k` clients éligibles les plus susceptibles de bénéficier d'un coupon, triés par uplift prédit. Score tous les clients avec au moins 1 commande antérieure.
+
+| Paramètre | Type | Défaut | Description |
+|---|---|---|---|
+| `k` | entier | 140 | Nombre de candidats à retourner |
+| `discount_percent` | entier | 10 | Valeur du coupon planifié (10/15/20/25 %) |
+| `min_order_amount` | entier | 0 | Montant minimum requis (0/50/80) |
+
+```bash
+# 140 meilleurs candidats (défaut)
+curl -s -X POST "localhost:8000/coupon/candidates" | python3 -m json.tool
+
+# Coupon de 20 % avec commande minimum 50 TND, top 200
+curl -s -X POST "localhost:8000/coupon/candidates?k=200&discount_percent=20&min_order_amount=50" \
+  | python3 -m json.tool
+```
+
+**Réponse :**
+```json
+{
+  "n_candidates": 140,
+  "top_k": 140,
+  "model_version": "coupon-20261116",
+  "candidates": [
+    {
+      "client_id": 4521,
+      "uplift_score": 0.28,
+      "p_treated": 0.45,
+      "p_control": 0.17,
+      "recency_days": 62,
+      "model_version": "coupon-20261116"
+    }
+  ]
+}
+```
+
+| Champ | Sens |
+|---|---|
+| `uplift_score` | Effet causal estimé du coupon, entre −1 et 1 (plus élevé = plus réceptif) |
+| `p_treated` | Probabilité de commander si le coupon est envoyé |
+| `p_control` | Probabilité de commander naturellement (sans coupon) |
+| `recency_days` | Jours depuis la dernière commande |
+
+Codes d'erreur : **503** modèle non chargé (lancer d'abord `uv run python -m stockio.jobs.coupon_targeting`).
+
+---
+
+### `POST /coupon/reload`
+
+Recharge le modèle M5 depuis le disque. Paramètre optionnel : `model_file`.
+
+```bash
+curl -s -X POST localhost:8000/coupon/reload | python3 -m json.tool
+```
+
+---
+
+## 8. Codes d'erreur
 
 | Code | Cause |
 |---|---|
@@ -368,7 +431,7 @@ curl -s -X POST localhost:8000/delivery/reload | python3 -m json.tool
 
 ---
 
-## 8. Dépannage
+## 9. Dépannage
 
 | Symptôme | Cause | Solution |
 |---|---|---|
@@ -380,3 +443,4 @@ curl -s -X POST localhost:8000/delivery/reload | python3 -m json.tool
 | Les suggestions ne changent pas après un achat | Base non relue | `POST /reload` |
 | L'API lit les CSV au lieu de la base | `DATABASE_URL` absente | `echo $DATABASE_URL` ; voir [dataset.md](dataset.md) |
 | `503` sur `/delivery/risk` | Modèle M4 non chargé | `uv run python -m stockio.jobs.delivery_alerts` |
+| `503` sur `/coupon/candidates` | Modèle M5 non chargé | `uv run python -m stockio.jobs.coupon_targeting` |
