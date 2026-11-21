@@ -14,6 +14,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from stockio.api.coupon import CouponModel, router as coupon_router
 from stockio.api.delivery import DeliveryModel, router as delivery_router
 from stockio.api.forecast import _retrain_loop, router as forecast_router
 from stockio.api.recommendations import _refresh_loop, router as rec_router
@@ -23,6 +24,7 @@ from stockio.serving.recommender import Recommender
 async def lifespan(app: FastAPI):
     app.state.recommender = Recommender()
     app.state.delivery_model = DeliveryModel()
+    app.state.coupon_model = CouponModel()
     stop = threading.Event()
     refresh_sec = float(os.environ.get("STOCKIO_REFRESH_SECONDS", "0"))
     if refresh_sec > 0:
@@ -37,6 +39,7 @@ app = FastAPI(title="Stockio : suggestions de produits", version="1.0", lifespan
 app.include_router(rec_router)
 app.include_router(forecast_router)
 app.include_router(delivery_router)
+app.include_router(coupon_router)
 
 @app.get("/health")
 def health() -> dict:
