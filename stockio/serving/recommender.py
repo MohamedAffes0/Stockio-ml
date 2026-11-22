@@ -26,6 +26,13 @@ CLIENT_STATE = ["cnt", "svd", "cat_rec", "cat_cnt90", "rec", "gap", "due", "rep_
 # Customer profile in RecData (one value per customer).
 CLIENT_DATA = F.PROFILE_FIELDS + ["interest", "interest_known", "consent", "created_day"]
 
+def image_list(value) -> list[str]:
+    """`products.images` is read as a PostgreSQL array literal ("{a,b}"); the CSV dataset has no such column."""
+    if not isinstance(value, str):
+        return []
+    return [url for url in value.strip("{}").split(",") if url]
+
+
 @dataclass
 class Profile:
     """What the caller knows about the customer. Everything is optional; profiling consent is required."""
@@ -190,7 +197,7 @@ class Recommender:
         for i, (j, r, sc, rep) in enumerate(zip(idx, ctx.products.iloc[idx].itertuples(), scores, repeat)):
             item = {"rank": i + 1, "product_id": int(r.id), "name": r.name, "category": names[ctx.data.cat_of_p[j]],
                     "description": None if pd.isna(r.description) else r.description,
-                    "image_url": None if pd.isna(r.image_url) else r.image_url,
+                    "images": image_list(getattr(r, "images", None)),
                     "unit_price": float(r.unit_price), "score": float(sc), "already_bought": bool(rep)}
             if related is not None:
                 item["related_to_product_id"] = None if related[i] < 0 else int(ctx.data.product_ids[related[i]])

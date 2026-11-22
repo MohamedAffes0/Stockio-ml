@@ -127,7 +127,7 @@ curl -s -X POST localhost:8000/recommendations \
       "name": "Lait Viva Entier 1L",
       "category": "alimentaire",
       "description": "Lait entier UHT conditionné en briquette 1 litre.",
-      "image_url": "https://images.stockio.test/products/102.jpg",
+      "images": ["/uploads/products/102.webp"],
       "unit_price": 1.85,
       "score": 0.312,
       "already_bought": true
@@ -138,7 +138,7 @@ curl -s -X POST localhost:8000/recommendations \
       "name": "Yaourt Délice Nature 4x125g",
       "category": "alimentaire",
       "description": "Pack de 4 yaourts nature.",
-      "image_url": "https://images.stockio.test/products/230.jpg",
+      "images": ["/uploads/products/230.webp"],
       "unit_price": 2.1,
       "score": 0.278,
       "already_bought": false
@@ -180,7 +180,7 @@ curl -s -X POST localhost:8000/recommendations/cart \
       "name": "Harissa Carthage Select 1 kg",
       "category": "alimentaire",
       "description": "Harissa traditionnelle en bocal.",
-      "image_url": "https://images.stockio.test/products/13.jpg",
+      "images": ["/uploads/products/13.webp"],
       "unit_price": 3.2,
       "score": 0.31,
       "already_bought": false,

@@ -42,7 +42,7 @@ class Item(BaseModel):
     name: str
     category: str
     description: str | None
-    image_url: str | None
+    images: list[str] = Field(description="Image URLs, main one first; relative to the back-end address.")
     unit_price: float
     score: float = Field(description="Ranking score, useful for comparing products, not a calibrated probability.")
     already_bought: bool = Field(description="The client has already bought this product.")
