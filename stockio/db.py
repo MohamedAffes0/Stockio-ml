@@ -112,40 +112,60 @@ def load_demand_forecasts() -> pd.DataFrame:
     return pd.read_csv(path, parse_dates=["target_date"])
 
 
-def write_alerts(new_alerts: pd.DataFrame) -> dict:
+def plan_alert_changes(
+    open_alerts: list[tuple], rows: list[tuple], complete_types: tuple[str, ...]
+) -> tuple[list[tuple], list[tuple], list[int]]:
     """
-    Idempotent write of alerts for any entity_type.
-    - Resolves open alerts of the same entity_type + alert_types that are no longer active.
-    - Creates new alerts where no open alert of that (alert_type, entity_id) exists.
-    Returns {"created": n, "resolved": n}.
+    Compare the open alerts of one entity_type with the alerts just computed.
+
+    open_alerts    : (id, alert_type, entity_id, severity, message)
+    rows           : (alert_type, entity_type, entity_id, severity, message)
+    complete_types : alert types for which `rows` lists every active alert
+
+    Returns (rows to insert, (severity, message, id) to update, ids to resolve).
+    """
+    current = {(r[0], r[2]): (r[3], r[4]) for r in rows}  # keyed by (alert_type, entity_id)
+    already_open, to_update, to_resolve = set(), [], []
+    for alert_id, alert_type, entity_id, severity, message in open_alerts:
+        key = (alert_type, entity_id)
+        already_open.add(key)
+        if key in current:
+            if current[key] != (severity, message):
+                to_update.append((*current[key], alert_id))
+        elif alert_type in complete_types:
+            to_resolve.append(alert_id)
+    to_insert = [r for r in rows if (r[0], r[2]) not in already_open]
+    return to_insert, to_update, to_resolve
+
+
+def write_alerts(new_alerts: pd.DataFrame, entity_type: str, complete_types: tuple[str, ...] = ()) -> dict:
+    """
+    Idempotent write of the alerts of one entity_type.
+    - Creates the alerts that have no open alert of the same (alert_type, entity_id).
+    - Refreshes severity and message of those already open.
+    - Resolves the open alerts of `complete_types` that are no longer in `new_alerts`, even if it is empty.
+        Leave it empty when only some entities were scored.
+    Returns {"created": n, "updated": n, "resolved": n}.
     Supports M3 (entity_type='product') and M4 (entity_type='delivery').
     """
-    if new_alerts.empty:
-        return {"created": 0, "resolved": 0}
-
     rows = [
         (r.alert_type, r.entity_type, int(r.entity_id), r.severity, r.message)
         for r in new_alerts.itertuples(index=False)
     ]
-    active = {(r[0], r[2]) for r in rows}  # (alert_type, entity_id)
-
-    entity_type = new_alerts["entity_type"].iloc[0]
-    alert_types = list(new_alerts["alert_type"].unique())
+    alert_types = list({*complete_types, *(r[0] for r in rows)})
 
     with _connect() as conn, conn.cursor() as cur:
         cur.execute(
-            "SELECT id, alert_type, entity_id FROM alerts "
+            "SELECT id, alert_type, entity_id, severity, message FROM alerts "
             "WHERE entity_type = %s AND alert_type = ANY(%s) AND resolved_at IS NULL",
             (entity_type, alert_types),
         )
-        open_rows = cur.fetchall()
+        to_insert, to_update, to_resolve = plan_alert_changes(cur.fetchall(), rows, complete_types)
 
-        to_resolve = [row[0] for row in open_rows if (row[1], row[2]) not in active]
         if to_resolve:
             cur.execute("UPDATE alerts SET resolved_at = now() WHERE id = ANY(%s)", (to_resolve,))
-
-        already_open = {(row[1], row[2]) for row in open_rows}
-        to_insert = [r for r in rows if (r[0], r[2]) not in already_open]
+        if to_update:
+            cur.executemany("UPDATE alerts SET severity = %s, message = %s WHERE id = %s", to_update)
         if to_insert:
             cur.executemany(
                 "INSERT INTO alerts (alert_type, entity_type, entity_id, severity, message) "
@@ -153,7 +173,7 @@ def write_alerts(new_alerts: pd.DataFrame) -> dict:
                 to_insert,
             )
 
-    return {"created": len(to_insert), "resolved": len(to_resolve)}
+    return {"created": len(to_insert), "updated": len(to_update), "resolved": len(to_resolve)}
 
 
 def write_demand_forecasts(forecasts: pd.DataFrame) -> int:

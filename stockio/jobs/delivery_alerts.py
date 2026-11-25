@@ -147,6 +147,7 @@ def main(argv: list[str] | None = None) -> None:
     log(f"{len(open_df)} livraisons ouvertes à scorer")
 
     n_alerts = 0
+    alert_rows = []
     if len(open_df) > 0:
         # Build features for open deliveries (same join as load_data, but without target)
         orders = tables["orders"]
@@ -206,26 +207,23 @@ def main(argv: list[str] | None = None) -> None:
         n_alerts = len(at_risk)
         log(f"{n_alerts} livraisons à risque sur {len(open_df)} ouvertes (seuil {final_threshold:.2f})")
 
-        if n_alerts > 0:
-            # Build alert DataFrame
-            alert_rows = []
-            for row in at_risk.itertuples(index=False):
-                X_row = pd.DataFrame([{f: getattr(row, f) for f in FEATURES}])
-                factors = M.top_shap_factors(final, X_row, FEATURES)
-                labels = M.factor_labels(factors)
-                msg = f"Risque de retard {row.risk_score:.0%} — livraison #{row.id}. Facteurs : {', '.join(labels)}."
-                alert_rows.append(("delivery_delay_risk", "delivery", int(row.id), "warning", msg))
+        for row in at_risk.itertuples(index=False):
+            X_row = pd.DataFrame([{f: getattr(row, f) for f in FEATURES}])
+            factors = M.top_shap_factors(final, X_row, FEATURES)
+            labels = M.factor_labels(factors)
+            msg = f"Risque de retard {row.risk_score:.0%} — livraison #{row.id}. Facteurs : {', '.join(labels)}."
+            alert_rows.append(("delivery_delay_risk", "delivery", int(row.id), "warning", msg))
 
-            alerts_df = pd.DataFrame(alert_rows, columns=["alert_type", "entity_type", "entity_id", "severity", "message"])
-
-            if db.use_database() and not args.dry_run:
-                written = db.write_alerts(alerts_df)
-                log(f"{written['created']} alertes créées, {written['resolved']} résolues dans la base")
-            else:
-                csv_path = config.PROCESSED_DIR / "delivery_alerts.csv"
-                config.PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
-                alerts_df.to_csv(csv_path, index=False)
-                log(f"base non modifiée — CSV : {csv_path}")
+    # Written even when empty: every open delivery was scored, so the other delay alerts are over.
+    alerts_df = pd.DataFrame(alert_rows, columns=["alert_type", "entity_type", "entity_id", "severity", "message"])
+    if db.use_database() and not args.dry_run:
+        written = db.write_alerts(alerts_df, "delivery", complete_types=("delivery_delay_risk",))
+        log(f"{written['created']} alertes créées, {written['updated']} mises à jour, {written['resolved']} résolues dans la base")
+    else:
+        csv_path = config.PROCESSED_DIR / "delivery_alerts.csv"
+        config.PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
+        alerts_df.to_csv(csv_path, index=False)
+        log(f"base non modifiée — CSV : {csv_path}")
 
     # --- Report ---
     report = {

@@ -107,7 +107,7 @@ def test_write_alerts_accepts_delivery_entity_type():
         assert set(alerts_df.columns) >= {"alert_type", "entity_type", "entity_id", "severity", "message"}
         assert alerts_df["entity_type"].iloc[0] == "delivery"
     else:
-        result = db.write_alerts(alerts_df)
+        result = db.write_alerts(alerts_df, "delivery")
         assert "created" in result and "resolved" in result
 
 # ── top_shap_factors returns at most n items ──────────────────────────────────

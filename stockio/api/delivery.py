@@ -199,7 +199,8 @@ def delivery_risk(delivery_id: int, dm: DeliveryModel = Depends(_get_delivery_mo
             "severity": "warning",
             "message": msg,
         }])
-        db.write_alerts(alerts_df)
+        # Only this delivery was scored: the alerts of the others must stay open.
+        db.write_alerts(alerts_df, "delivery")
         alert_created = True
 
     return {

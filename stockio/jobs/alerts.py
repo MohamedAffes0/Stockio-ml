@@ -128,10 +128,10 @@ def main(argv=None) -> None:
     alerts.to_csv(CSV_FILE, index=False)
     log(f"CSV : {CSV_FILE}")
 
-    written = {"created": 0, "resolved": 0}
+    written = {"created": 0, "updated": 0, "resolved": 0}
     if db.use_database() and not args.dry_run:
-        written = db.write_alerts(alerts)
-        log(f"{written['created']} alertes créées, {written['resolved']} résolues dans la base")
+        written = db.write_alerts(alerts, "product", complete_types=("stockout_risk", "overstock"))
+        log(f"{written['created']} alertes créées, {written['updated']} mises à jour, {written['resolved']} résolues dans la base")
     else:
         log("base non modifiée (--dry-run ou DATABASE_URL absent)")
 

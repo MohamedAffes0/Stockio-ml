@@ -58,7 +58,7 @@ Cas particuliers :
 - `mean_daily == 0` et `stock > 0` : demande inconnue → **pas d'alerte** (un produit sans prévision n'est pas nécessairement en surstock).
 - `stock == 0` et `mean_daily == 0` : **alerte critical** quand même (produit épuisé).
 
-**Écriture idempotente** : relancer le job ne crée pas de doublons. Une alerte déjà ouverte pour le même produit et le même type n'est pas recréée. Si la condition disparaît (stock reconstitué), l'alerte existante est résolue (`resolved_at = now()`).
+**Écriture idempotente** : relancer le job ne crée pas de doublons. Une alerte déjà ouverte pour le même produit et le même type n'est pas recréée : sa gravité et son message sont mis à jour. Si la condition disparaît (stock reconstitué), l'alerte existante est résolue (`resolved_at = now()`).
 
 ## 5. Quantité à commander
 
