@@ -6,6 +6,7 @@ Environment variables:
     STOCKIO_MODEL             Path to a specific M1 .joblib file
     STOCKIO_REFRESH_SECONDS   Reload M1 data automatically (0 = disabled)
     STOCKIO_RETRAIN_SECONDS   Retrain M2 automatically, e.g. 604800 = weekly (0 = disabled)
+    STOCKIO_ALERTS_SECONDS    Recompute M3 stock alerts automatically, e.g. 3600 = hourly (0 = disabled)
 """
 
 import os
@@ -16,7 +17,7 @@ from fastapi import FastAPI
 
 from stockio.api.coupon import CouponModel, router as coupon_router
 from stockio.api.delivery import DeliveryModel, router as delivery_router
-from stockio.api.forecast import _retrain_loop, router as forecast_router
+from stockio.api.forecast import _alerts_loop, _retrain_loop, router as forecast_router
 from stockio.api.recommendations import _refresh_loop, router as rec_router
 from stockio.serving.recommender import Recommender
 
@@ -32,6 +33,9 @@ async def lifespan(app: FastAPI):
     retrain_sec = float(os.environ.get("STOCKIO_RETRAIN_SECONDS", "0"))
     if retrain_sec > 0:
         threading.Thread(target=_retrain_loop, args=(retrain_sec, stop), daemon=True).start()
+    alerts_sec = float(os.environ.get("STOCKIO_ALERTS_SECONDS", "0"))
+    if alerts_sec > 0:
+        threading.Thread(target=_alerts_loop, args=(alerts_sec, stop), daemon=True).start()
     yield
     stop.set()
 

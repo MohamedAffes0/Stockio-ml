@@ -26,6 +26,22 @@ def _run_demand_job(argv: list[str]) -> None:
     finally:
         _forecast_lock.release()
 
+def _run_alerts_job() -> None:
+    """Run M3 alerts alone. Skips silently if a forecast job is already running."""
+    if not _forecast_lock.acquire(blocking=False):
+        return
+    try:
+        from stockio.jobs import alerts
+        alerts.main([])
+    except Exception as exc:
+        print(f"[forecast] error: {exc}", flush=True)
+    finally:
+        _forecast_lock.release()
+
+def _alerts_loop(seconds: float, stop: threading.Event) -> None:
+    while not stop.wait(seconds):
+        _run_alerts_job()
+
 def _retrain_loop(seconds: float, stop: threading.Event) -> None:
     while not stop.wait(seconds):
         _run_demand_job([])
@@ -48,18 +64,7 @@ def forecast_alerts() -> dict:
     if _forecast_lock.locked():
         raise HTTPException(409, "A forecast job is already running.")
 
-    def _run_alerts() -> None:
-        if not _forecast_lock.acquire(blocking=False):
-            return
-        try:
-            from stockio.jobs import alerts
-            alerts.main([])
-        except Exception as exc:
-            print(f"[forecast] error: {exc}", flush=True)
-        finally:
-            _forecast_lock.release()
-
-    threading.Thread(target=_run_alerts, daemon=True).start()
+    threading.Thread(target=_run_alerts_job, daemon=True).start()
     return {"status": "started"}
 
 

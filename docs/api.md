@@ -26,6 +26,7 @@ DATABASE_URL=postgresql://user:MOT_DE_PASSE@localhost:5432/stockio \
 | `STOCKIO_MODEL=models/recommendations-20261001.joblib` | Choisir un modèle M1 précis |
 | `STOCKIO_REFRESH_SECONDS=3600` | Relire la base M1 toutes les heures |
 | `STOCKIO_RETRAIN_SECONDS=604800` | Réentraîner M2 automatiquement (ex. 604800 = hebdomadaire) |
+| `STOCKIO_ALERTS_SECONDS=3600` | Recalculer les alertes de stock (M3) toutes les heures |
 | `--host 0.0.0.0` | Accepter les connexions extérieures |
 | `--reload` | Redémarrer au changement de code (dev) |
 
