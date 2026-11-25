@@ -60,7 +60,9 @@ def _pg_load_one(conn, name: str) -> pd.DataFrame:
                 buffer.write(bytes(chunk))
     buffer.seek(0)
     # PostgreSQL writes booleans as 't' / 'f' in this format.
-    return pd.read_csv(buffer, parse_dates=dates, true_values=["t"], false_values=["f"])
+    # ISO8601: the application writes microseconds, the imported data does not. With a format inferred
+    # from the first value, such a column would silently stay text.
+    return pd.read_csv(buffer, parse_dates=dates, date_format="ISO8601", true_values=["t"], false_values=["f"])
 
 def load_table(name: str) -> pd.DataFrame:
     if not re.fullmatch(r"[a-z_]+", name):
