@@ -110,27 +110,31 @@ def load_demand_forecasts() -> pd.DataFrame:
     return pd.read_csv(path, parse_dates=["target_date"])
 
 
-_STOCK_ALERT_TYPES = ("stockout_risk", "overstock")
-
-
 def write_alerts(new_alerts: pd.DataFrame) -> dict:
     """
-    Idempotent write of stockout_risk and overstock alerts.
-    - Resolves open alerts whose product no longer triggers the same alert_type.
-    - Creates new alerts where no open alert of that type exists.
+    Idempotent write of alerts for any entity_type.
+    - Resolves open alerts of the same entity_type + alert_types that are no longer active.
+    - Creates new alerts where no open alert of that (alert_type, entity_id) exists.
     Returns {"created": n, "resolved": n}.
+    Supports M3 (entity_type='product') and M4 (entity_type='delivery').
     """
+    if new_alerts.empty:
+        return {"created": 0, "resolved": 0}
+
     rows = [
         (r.alert_type, r.entity_type, int(r.entity_id), r.severity, r.message)
         for r in new_alerts.itertuples(index=False)
     ]
     active = {(r[0], r[2]) for r in rows}  # (alert_type, entity_id)
 
+    entity_type = new_alerts["entity_type"].iloc[0]
+    alert_types = list(new_alerts["alert_type"].unique())
+
     with _connect() as conn, conn.cursor() as cur:
         cur.execute(
             "SELECT id, alert_type, entity_id FROM alerts "
-            "WHERE entity_type = 'product' AND alert_type = ANY(%s) AND resolved_at IS NULL",
-            (list(_STOCK_ALERT_TYPES),),
+            "WHERE entity_type = %s AND alert_type = ANY(%s) AND resolved_at IS NULL",
+            (entity_type, alert_types),
         )
         open_rows = cur.fetchall()
 
