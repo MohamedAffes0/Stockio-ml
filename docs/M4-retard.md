@@ -42,7 +42,7 @@ LightGBM binary classifier (perte `binary`), avec arrêt anticipé sur l'ensembl
 Les dates sont calculées **dynamiquement** depuis la fin des données (dernier `shipped_at` connu) :
 
 ```
-test        = dernier mois complet dans les données
+test        = dernier mois d'au moins 100 livraisons (le précédent aussi)
 validation  = mois précédent
 train       = tout ce qui précède la validation
 production  = livraisons 'assigned' / 'in_transit' sans delivered_at

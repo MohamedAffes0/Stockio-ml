@@ -29,16 +29,23 @@ from stockio.models import delivery as M
 
 REPORT_FILE = config.REPORTS_DIR / "delivery_metrics.json"
 
+MIN_TRAIN_ROWS = 500
+MIN_EVAL_ROWS = 100  # per month, for validation and test
+
 def _compute_split_dates(df: pd.DataFrame) -> tuple[pd.Timestamp, pd.Timestamp, pd.Timestamp]:
     """
     Compute split dates dynamically from the data:
-        test  = last complete month in data
+        test  = latest month with enough deliveries, as well as the month before
         valid = month before test
         train = everything before valid
+    A few recent deliveries (tests in the application, start of a month) must not become the test set.
     Returns (valid_start, test_start, test_end).
     """
-    last_date = df["shipped_at"].max().normalize()
-    test_month = last_date.to_period("M")
+    counts = df["shipped_at"].dt.to_period("M").value_counts()
+    usable = [m for m in counts.index if counts[m] >= MIN_EVAL_ROWS and counts.get(m - 1, 0) >= MIN_EVAL_ROWS]
+    if not usable:
+        raise ValueError(f"Données insuffisantes : il faut deux mois consécutifs d'au moins {MIN_EVAL_ROWS} livraisons.")
+    test_month = max(usable)
     test_start = test_month.to_timestamp()
     test_end = (test_month + 1).to_timestamp() - pd.Timedelta(days=1)
     valid_start = (test_month - 1).to_timestamp()
@@ -84,7 +91,7 @@ def main(argv: list[str] | None = None) -> None:
         f"test {test_df['is_delayed'].mean():.1%}"
     )
 
-    if len(train_df) < 500 or len(valid_df) < 100 or len(test_df) < 100:
+    if len(train_df) < MIN_TRAIN_ROWS or len(valid_df) < MIN_EVAL_ROWS or len(test_df) < MIN_EVAL_ROWS:
         raise ValueError("Données insuffisantes pour la découpe temporelle.")
 
     X_train, y_train = build_features(train_df)

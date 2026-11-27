@@ -130,3 +130,23 @@ def test_top_shap_factors_length():
     result = top_shap_factors(mock_model, X_row, FEATURES, n=3)
     assert len(result) <= 3
     assert all(f in FEATURES for f in result)
+
+# ── split dates ignore months with too few deliveries ─────────────────────────
+
+def _shipped(*months: tuple[str, int]) -> pd.DataFrame:
+    days = [pd.Timestamp(f"{month}-10") for month, n in months for _ in range(n)]
+    return pd.DataFrame({"shipped_at": pd.to_datetime(days)})
+
+def test_split_skips_a_nearly_empty_latest_month():
+    from stockio.jobs.delivery_alerts import _compute_split_dates
+
+    df = _shipped(("2026-08", 150), ("2026-09", 150), ("2026-11", 1))
+    valid_start, test_start, test_end = _compute_split_dates(df)
+    assert (valid_start, test_start, test_end) == (
+        pd.Timestamp("2026-08-01"), pd.Timestamp("2026-09-01"), pd.Timestamp("2026-09-30"))
+
+def test_split_refuses_data_without_two_full_months():
+    from stockio.jobs.delivery_alerts import _compute_split_dates
+
+    with pytest.raises(ValueError):
+        _compute_split_dates(_shipped(("2026-07", 150), ("2026-09", 150)))
