@@ -370,8 +370,8 @@ Retourne les `k` clients éligibles les plus susceptibles de bénéficier d'un c
 | Paramètre | Type | Défaut | Description |
 |---|---|---|---|
 | `k` | entier | 140 | Nombre de candidats à retourner |
-| `discount_percent` | entier | 10 | Valeur du coupon planifié (10/15/20/25 %) |
-| `min_order_amount` | entier | 0 | Montant minimum requis (0/50/80) |
+| `discount_percent` | entier | 10 | Valeur du coupon planifié (5 à 50 %) |
+| `min_order_amount` | entier | 0 | Montant minimum requis (0 à 200 DT) |
 
 ```bash
 # 140 meilleurs candidats (défaut)

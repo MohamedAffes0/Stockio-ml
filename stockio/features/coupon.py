@@ -33,8 +33,8 @@ FEATURES = [
     "discount_sensitivity", # fraction of orders using a coupon or discount (price-hunter proxy)
     "n_prior_coupons", # personal coupons received before this batch
     "prior_redemption_rate", # redemption rate of past coupons
-    "discount_percent", # coupon value (10/15/20/25 %)
-    "min_order_amount", # minimum order amount (0/50/80)
+    "discount_percent", # coupon value (5 to 50 %)
+    "min_order_amount", # minimum order amount (0 to 200)
     "c_age", # client age (if consent)
     "c_sex", # sex (0=M, 1=F) (if consent)
     "c_region", # region (0=north, 1=centre, 2=south) (if consent)

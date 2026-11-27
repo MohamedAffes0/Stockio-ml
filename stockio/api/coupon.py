@@ -98,8 +98,8 @@ def coupon_candidates(
 
     Parameters:
         k                : number of candidates to return (default: 140, typical campaign size)
-        discount_percent : planned coupon value (10/15/20/25 %)
-        min_order_amount : planned coupon minimum order amount (0/50/80)
+        discount_percent : planned coupon value (5 to 50 %)
+        min_order_amount : planned coupon minimum order amount (0 to 200)
     """
     if not dm.available:
         raise HTTPException(
@@ -186,8 +186,8 @@ def coupon_product_candidates(
 
     Parameters:
         product_id       : target product id (slow-moving product to promote)
-        discount_percent : coupon value (10/15/20/25 %, default: 20)
-        min_order_amount : minimum order amount (0/50/80, default: 0)
+        discount_percent : coupon value (5 to 50 %, default: 20)
+        min_order_amount : minimum order amount (0 to 200, default: 0)
         k                : number of candidates to return (default: 140)
     """
     if not dm.available:

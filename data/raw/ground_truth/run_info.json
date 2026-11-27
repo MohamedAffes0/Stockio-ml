@@ -12,12 +12,12 @@
     "products": 755,
     "promotions": 1325,
     "coupons": 4401,
-    "orders": 90685,
-    "order_items": 227983,
-    "transactions": 90685,
-    "deliveries": 86690,
-    "reviews": 21936,
+    "orders": 90697,
+    "order_items": 227974,
+    "transactions": 90697,
+    "deliveries": 86703,
+    "reviews": 21871,
     "carts": 480,
-    "cart_items": 1226
+    "cart_items": 1216
   }
 }

@@ -43,8 +43,8 @@ Deux modèles indépendants permettent à chacun d'apprendre la dynamique propre
 | `return_rate` | `orders` | Taux de retour |
 | `n_prior_coupons` | `coupons` | Coupons personnels reçus avant ce batch |
 | `prior_redemption_rate` | `coupons` + `orders` | Taux d'utilisation des coupons précédents |
-| `discount_percent` | `coupons` | Valeur du coupon (10/15/20/25 %) |
-| `min_order_amount` | `coupons` | Montant minimum requis (0/50/80) |
+| `discount_percent` | `coupons` | Valeur du coupon (5 à 50 %) |
+| `min_order_amount` | `coupons` | Montant minimum requis (0 à 200 DT) |
 | `c_age` | `clients` | Âge au moment du batch (si consentement) |
 | `c_sex` | `clients` | Sexe (0=M, 1=F) (si consentement) |
 | `c_region` | `clients` | Région géographique 0/1/2 (si consentement) |

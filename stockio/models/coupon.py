@@ -18,6 +18,10 @@ import lightgbm as lgb
 from stockio import config
 from stockio.features.coupon import FEATURES
 
+# A higher discount cannot lower the response and a higher minimum cannot raise it:
+# without this, noise sometimes reverses the sense of an effect.
+_SENSE = {"discount_percent": 1, "min_order_amount": -1}
+
 # Base classifiers — more regularised than the original T-learner to limit overfitting
 PARAMS = dict(
     objective="binary",
@@ -29,6 +33,7 @@ PARAMS = dict(
     subsample_freq=1,
     colsample_bytree=0.8,
     reg_lambda=5.0,
+    monotone_constraints=[_SENSE.get(f, 0) for f in FEATURES],
     random_state=config.SEED,
     n_jobs=-1,
     verbose=-1,
