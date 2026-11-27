@@ -1,0 +1,7 @@
+# Only what the Dockerfile copies is sent to Docker.
+*
+!pyproject.toml
+!uv.lock
+!stockio
+!data/raw
+**/__pycache__
