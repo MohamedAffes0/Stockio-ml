@@ -1,4 +1,4 @@
-# ML service of Stockio, started by the docker-compose.yml of stockio-app.
+# ML service of Stockio, started by the docker-compose.yml of the parent folder.
 # The trained models are not in the image: they are mounted on /app/models.
 FROM python:3.13-slim-bookworm
 COPY --from=ghcr.io/astral-sh/uv:0.13.5 /uv /usr/local/bin/uv

@@ -32,7 +32,7 @@ DATABASE_URL=postgresql://user:MOT_DE_PASSE@localhost:5432/stockio \
 
 ### Avec Docker
 
-Le `docker-compose.yml` de `stockio-app` construit ce dépôt (`Dockerfile`) et lance le service avec le back-end et PostgreSQL. Le service n'est **pas exposé** : seul le back-end l'atteint, sur `http://ml:8000`, car l'API n'a pas d'authentification. Les modèles ne sont pas dans l'image : `models/` est monté en lecture seule, entraînez-les avant de démarrer.
+Le `docker-compose.yml` du dossier parent construit ce dépôt (`Dockerfile`) et lance le service avec le back-end et PostgreSQL. Le service n'est **pas exposé** : seul le back-end l'atteint, sur `http://ml:8000`, car l'API n'a pas d'authentification. Les modèles ne sont pas dans l'image : `models/` est monté en lecture seule, entraînez-les avant de démarrer.
 
 ---
 
